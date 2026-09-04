@@ -1,8 +1,5 @@
-Contributions are welcome! 
+# Contributing
 
-Please add issues and make pull requests. There are no stupid questions. All ideas are welcome. This is a volunteer project. Be excellent to each other.
+Technical fixes to the site are welcome. Changes to biography, publications, teaching history, the CV, or the `snake3D/` game should only be made at the site owner's request.
 
-Bug reports and feature requests to the template  should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
-
-Fork from master and go from there. Remember that this repository is intended to remain a generic, ready-to-fork template that demonstrates the features of academicpages.
-
+This repository uses the Academic Pages theme. Bugs that reproduce in the unmodified theme should be reported to the [Academic Pages project](https://github.com/academicpages/academicpages.github.io/issues/new/choose).

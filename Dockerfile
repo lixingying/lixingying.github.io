@@ -1,8 +1,8 @@
 # Base image: Ruby with necessary dependencies for Jekyll
-FROM ruby:3.2
+FROM ruby:3.4
 
 # Install dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     nodejs \
     && rm -rf /var/lib/apt/lists/*
@@ -10,12 +10,13 @@ RUN apt-get update && apt-get install -y \
 # Set the working directory inside the container
 WORKDIR /usr/src/app
 
-# Copy Gemfile into the container (necessary for `bundle install`)
-COPY Gemfile ./
+# Copy the dependency manifest and lock file before installing gems.
+COPY Gemfile Gemfile.lock ./
 
-# Install bundler and dependencies
-RUN gem install bundler:2.3.26 && bundle install
+# Install the dependencies declared by the site.
+RUN bundle install
+
+EXPOSE 4000
 
 # Command to serve the Jekyll site
-CMD ["jekyll", "serve", "-H", "0.0.0.0", "-w", "--config", "_config.yml,_config_docker.yml"]
-
+CMD ["bundle", "exec", "jekyll", "serve", "-H", "0.0.0.0", "-w", "--config", "_config.yml,_config_docker.yml"]

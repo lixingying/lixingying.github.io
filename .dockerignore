@@ -1,0 +1,10 @@
+.git
+.github
+_examples
+_site
+.bundle
+.jekyll-cache
+.sass-cache
+node_modules
+vendor
+.DS_Store
