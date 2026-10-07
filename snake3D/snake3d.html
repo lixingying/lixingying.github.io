@@ -9,318 +9,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake on Surfaces</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    overflow: hidden;
-    background: #07090f;
-    font-family: 'Courier New', monospace;
-    color: #eee;
-    user-select: none;
-  }
-  #canvas-container {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-  }
-  #overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 12px 16px;
-  }
-  .top-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    align-self: center;
-  }
-  .top-bar {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    font-size: 0.95rem;
-    background: rgba(9, 12, 20, 0.86);
-    padding: 8px 16px;
-    border-radius: 6px;
-  }
-  .top-bar span { font-weight: bold; }
-  .goal-line {
-    max-width: min(760px, calc(100vw - 32px));
-    text-align: center;
-    font-size: 1.05rem;
-    line-height: 1.35;
-    background: rgba(9, 12, 20, 0.9);
-    border: 1px solid rgba(93,173,226,0.55);
-    border-radius: 6px;
-    padding: 7px 14px;
-    color: #dbefff;
-  }
-  .goal-line span { font-weight: bold; }
-  #goalText { color: #5dade2; }
-  .msg-area {
-    text-align: center;
-    font-size: 0.9rem;
-    height: 20px;
-    line-height: 20px;
-    pointer-events: none;
-  }
-  .msg-area.good { color: #4ecca3; }
-  .msg-area.warn { color: #f0a500; }
-  .msg-area.dead { color: #e84545; }
-  .bottom-bar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-row {
-    display: flex;
-    gap: 10px;
-    pointer-events: auto;
-  }
-  button {
-    padding: 6px 18px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    background: #4ecca3;
-    color: #1a1a2e;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-    letter-spacing: 1px;
-  }
-  button:hover { background: #3db88f; }
-  button.btn2 { background: #5dade2; }
-  button.btn2:hover { background: #4a9ccf; }
-  .legend {
-    display: flex;
-    gap: 10px;
-    font-size: 0.72rem;
-    color: #aaa;
-    flex-wrap: wrap;
-    justify-content: center;
-    line-height: 1.5;
-    background: rgba(9, 12, 20, 0.78);
-    padding: 6px 12px;
-    border-radius: 4px;
-  }
-  .legend .dot {
-    display: inline-block;
-    width: 10px; height: 10px;
-    border-radius: 2px;
-    margin-right: 2px;
-    vertical-align: middle;
-  }
-  .legend .sepa { color: #444; margin: 0 2px; font-weight: bold; }
-  .tip {
-    font-size: 0.75rem;
-    color: #7f8da3;
-    text-align: center;
-  }
-  .pause-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 3;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    color: #fff;
-    pointer-events: none;
-  }
-  #map-panel {
-    position: fixed;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 3;
-    background: rgba(9, 12, 20, 0.94);
-    border: 2px solid #4ecca3;
-    border-radius: 8px;
-    padding: 5px;
-    pointer-events: auto;
-    touch-action: none;
-    user-select: none;
-  }
-  #mapCanvas { touch-action: none; display: block; }
-  #touch-control-zone {
-    display: none;
-    position: fixed;
-    left: 0;
-    right: 0;
-    z-index: 3;
-    pointer-events: none;
-    touch-action: none;
-  }
-  #map-panel .map-title {
-    text-align: center;
-    font-size: 0.68rem;
-    color: #4ecca3;
-    letter-spacing: 1px;
-    margin-top: 1px;
-  }
-  #pi1-panel {
-    position: fixed;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 3;
-    width: 310px;
-    background: rgba(9, 12, 20, 0.94);
-    border: 2px solid #5dade2;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 0.68rem;
-    line-height: 1.45;
-    color: #d7e8f4;
-    pointer-events: none;
-  }
-  #pi1-panel .pi1-title {
-    color: #5dade2;
-    text-align: center;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-  }
-  #pi1-panel .pi1-row {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 6px;
-    align-items: start;
-  }
-  #pi1-panel .pi1-key { color: #7f8da3; }
-  #pi1-panel .pi1-val {
-    color: #f5fbff;
-    overflow-wrap: anywhere;
-  }
-  #pi1-panel .pi1-warn { color: #f0a500; }
-  @media (max-width: 700px), (pointer: coarse) and (max-width: 980px) {
-    #canvas-container {
-      top: 64px;
-      right: 0;
-      bottom: 348px;
-      left: 0;
-    }
-    #overlay {
-      padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
-    }
-    .top-bar {
-      gap: 12px;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-    }
-    .goal-line {
-      max-width: calc(100vw - 20px);
-      font-size: 0.78rem;
-      padding: 6px 10px;
-    }
-    .bottom-bar {
-      gap: 6px;
-    }
-    .btn-row {
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-    }
-    button {
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      letter-spacing: 0;
-    }
-    .legend {
-      max-width: calc(100vw - 20px);
-      gap: 8px;
-      font-size: 0.64rem;
-      padding: 5px 9px;
-    }
-    .tip {
-      display: none;
-    }
-    #map-panel {
-      left: 50%;
-      right: auto;
-      top: auto;
-      bottom: calc(84px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      padding: 4px;
-      z-index: 4;
-    }
-    #mapCanvas {
-      width: min(60vw, 232px);
-      height: min(60vw, 232px);
-    }
-    #touch-control-zone {
-      display: block;
-      pointer-events: auto;
-      bottom: calc(84px + env(safe-area-inset-bottom));
-      height: calc(min(60vw, 232px) + 26px);
-    }
-    #map-panel .map-title {
-      font-size: 0.62rem;
-    }
-    #pi1-panel {
-      left: 50%;
-      top: calc(82px + env(safe-area-inset-top));
-      transform: translateX(-50%);
-      width: min(330px, calc(100vw - 24px));
-      max-height: 35vh;
-      overflow: auto;
-      font-size: 0.62rem;
-    }
-  }
-  @media (max-width: 380px), (max-height: 720px) and (pointer: coarse) {
-    #canvas-container {
-      top: 62px;
-      bottom: 298px;
-    }
-    #map-panel {
-      bottom: calc(76px + env(safe-area-inset-bottom));
-    }
-    #mapCanvas {
-      width: min(52vw, 190px);
-      height: min(52vw, 190px);
-    }
-    #touch-control-zone {
-      bottom: calc(76px + env(safe-area-inset-bottom));
-      height: calc(min(52vw, 190px) + 26px);
-    }
-    .legend {
-      font-size: 0.58rem;
-    }
-    button {
-      padding: 5px 10px;
-      font-size: 0.72rem;
-    }
-  }
-  @media (pointer: coarse) and (max-width: 980px) and (max-height: 520px) {
-    #canvas-container {
-      top: 58px;
-      bottom: 220px;
-    }
-    #map-panel {
-      bottom: calc(54px + env(safe-area-inset-bottom));
-    }
-    #mapCanvas {
-      width: min(38vh, 154px);
-      height: min(38vh, 154px);
-    }
-    #touch-control-zone {
-      bottom: calc(54px + env(safe-area-inset-bottom));
-      height: calc(min(38vh, 154px) + 26px);
-    }
-    .legend {
-      display: none;
-    }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 <script type="importmap">
 {
   "imports": {
@@ -330,7 +19,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 }
 </script>
 </head>
-<body>
+<body data-page="game">
 
 <div id="canvas-container"></div>
 
@@ -352,12 +41,13 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
     </div>
     <div class="legend">
       <span id="foodLabel" style="color:#5e5">Food:</span>
-      <span><span class="dot" style="background:#f39c12"></span><span id="growLabel">Grow</span></span>
-      <span><span class="dot" style="background:#3498db"></span><span id="slowLabel">Slow</span></span>
-      <span><span class="dot" style="background:#c0392b"></span><span id="shrinkLabel">Shrink</span></span>
-      <span><span class="dot" style="background:#2ecc71"></span><span id="speedUpLabel">Speed Up</span></span>
+      <span><span class="dot" style="background:#efb74f"></span><span id="growLabel">Grow</span></span>
+      <span><span class="dot" style="background:#70b7df"></span><span id="slowLabel">Slow</span></span>
+      <span><span class="dot" style="background:#d96b72"></span><span id="shrinkLabel">Shrink</span></span>
+      <span><span class="dot" style="background:#86bb60"></span><span id="speedUpLabel">Speed Up</span></span>
+      <span id="portalLegend" style="display:none"><span class="dot" style="background:transparent;outline:2px solid #74c7dc;box-shadow:0 0 6px #a7e6f1"></span><span id="portalLabel">Portal</span></span>
     </div>
-    <div class="tip" id="tipText">Arrow keys / WASD · P / Space pause · Drag to rotate · Wheel zoom · R reset camera</div>
+    <div class="tip" id="tipText">Hold ← → / A D to steer · P / Space pause · Drag to rotate · Wheel zoom · R reset camera</div>
   </div>
 </div>
 
@@ -367,13 +57,14 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 <div id="map-panel">
   <canvas id="mapCanvas" width="252" height="252"></canvas>
   <div class="map-title" id="mapTitle">Chart</div>
+  <div class="chart-controls" aria-hidden="true"><span>←</span><span>→</span></div>
 </div>
 
 <div id="pi1-panel" style="display:none;">
   <div class="pi1-title" id="pi1Title">π1 Calculation</div>
   <div class="pi1-row"><span class="pi1-key" id="pi1RelLabel">Relation</span><span class="pi1-val" id="pi1Rel">-</span></div>
   <div class="pi1-row"><span class="pi1-key" id="pi1StepLabel">Last step</span><span class="pi1-val" id="pi1Step">-</span></div>
-  <div class="pi1-row"><span class="pi1-key">dx,dy</span><span class="pi1-val" id="pi1Move">-</span></div>
+  <div class="pi1-row"><span class="pi1-key">u,v</span><span class="pi1-val" id="pi1Move">-</span></div>
   <div class="pi1-row"><span class="pi1-key" id="pi1CutLabel">cut/edge</span><span class="pi1-val" id="pi1Cut">-</span></div>
   <div class="pi1-row"><span class="pi1-key" id="pi1DetLabel">Formula</span><span class="pi1-val" id="pi1Det">-</span></div>
   <div class="pi1-row"><span class="pi1-key" id="pi1HeadLabel">Head word</span><span class="pi1-val" id="pi1Head">1</span></div>
@@ -382,6 +73,13 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
   <div class="pi1-row"><span class="pi1-key" id="pi1CloseLabel">Closure</span><span class="pi1-val" id="pi1Close">-</span></div>
 </div>
 
+<script src="surface-models.js"></script>
+<script src="clay-actors.js"></script>
+<script src="surface-navigation.js"></script>
+<script src="surface-atlas.js"></script>
+<script src="surface-portals.js"></script>
+<script src="chart-view.js"></script>
+<script src="continuous-snake.js"></script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -411,22 +109,23 @@ localStorage.setItem('snake3dLang', LANG);
 document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
 
 const MAP_TYPE = ['torus', 'sphere', 'genus2', 'projective', 'mobius', 'klein'].includes(requestedMap) ? requestedMap : 'torus';
-const GRID_SIZE = MAP_TYPE === 'mobius' ? 14 : 20;
-const INITIAL_SNAKE_LENGTH = 3;
+const CUT_GRID_SIZE = MAP_TYPE === 'mobius' ? 14 : 20;
 const requestedSpeed = parseInt(urlParams.get('speed'), 10);
 const INITIAL_SPEED_MS = (requestedSpeed >= 40 && requestedSpeed <= 400) ? requestedSpeed : 150;
-const SPAWN_INTERVAL = 24;
-const FOOD_LIFETIME = 220;
-const INITIAL_FOODS = 4;
-const MIN_FOODS = 3;
-const MAX_FOODS = 9;
 const BASE_R = 1.2;
 const BASE_R_TUBE = 0.5;
+// Experimental RP² passages: probability is tested once per interval of play.
+const PROJECTIVE_PORTALS = { interval: 5, chance: 0.4, lifetime: 60, maxCount: 2, radius: 0.08, initialCount: 1 };
 const FOOD_DEF = {
-  grow:    { color: 0xf39c12, weight: 52 },
-  slow:    { color: 0x3498db, weight: 12 },
-  shrink:  { color: 0xc0392b, weight: 24 },
-  speedUp: { color: 0x2ecc71, weight: 12 },
+  grow:    { color: 0xefb74f, weight: 52 },
+  slow:    { color: 0x70b7df, weight: 12 },
+  shrink:  { color: 0xd96b72, weight: 24 },
+  speedUp: { color: 0x86bb60, weight: 12 },
+};
+
+const SURFACE_PALETTE = {
+  sphere: '#89c7bc', torus: '#77bca9', genus2: '#a79dcd',
+  mobius: '#e4bb85', projective: '#bda5ca', klein: '#86b9cd',
 };
 
 const TEXT = {
@@ -447,8 +146,10 @@ const TEXT = {
     slow: 'Slow',
     shrink: 'Shrink',
     speedUp: 'Speed Up',
-    tip: 'Arrow keys / WASD · P / Space pause · Drag to rotate · Wheel zoom · R reset camera',
-    localMap: 'Chart',
+    portal: 'Portal',
+    passedPortal: 'Teleported to the other side',
+    tip: 'Hold ← → / A D to steer · P / Space pause · Drag to rotate · Wheel zoom · R reset camera',
+    localMap: 'Local chart',
     pi1Title: 'π1 Calculation',
     pi1Rel: 'Relation',
     pi1Step: 'Last step',
@@ -478,7 +179,7 @@ const TEXT = {
     failBoundary: 'Closed loop crossed the boundary; no win',
     failTrivial: 'Trivial loop; tail cut off',
     notMoved: 'not moved yet',
-    nextNotClosed: 'next step not closed',
+    nextNotClosed: 'not closed',
     nontrivial: 'nontrivial',
     trivial: 'trivial',
     candidates: 'candidates {list}; use {letter}',
@@ -488,7 +189,7 @@ const TEXT = {
     glueEdgeU: 'u glued edge',
     gameOver: 'Game over!',
     hitBoundary: 'Hit the boundary!',
-    grew: 'Grew +1',
+    grew: 'Grew +1 segment',
     slowed: 'Slowed down',
     shortened: 'Shortened',
     spedUp: 'Sped up',
@@ -511,7 +212,9 @@ const TEXT = {
     slow: '减速',
     shrink: '缩短',
     speedUp: '加速',
-    tip: '方向键 / WASD · P / 空格暂停 · 鼠标拖拽旋转 · 滚轮缩放 · R 重置视角',
+    portal: '传送',
+    passedPortal: '已传送至另一侧',
+    tip: '按住 ← → / A D 转向 · P / 空格暂停 · 拖拽旋转 · 滚轮缩放 · R 重置视角',
     localMap: '局部地图',
     pi1Title: 'π1 计算',
     pi1Rel: '关系',
@@ -542,7 +245,7 @@ const TEXT = {
     failBoundary: '闭合环路跨过边界，不计胜利',
     failTrivial: '平凡闭合，尾部被切掉',
     notMoved: '尚未移动',
-    nextNotClosed: '下一步未闭合',
+    nextNotClosed: '尚未闭合',
     nontrivial: '非平凡',
     trivial: '平凡',
     candidates: '候选 {list}；采用 {letter}',
@@ -552,7 +255,7 @@ const TEXT = {
     glueEdgeU: 'u 粘边',
     gameOver: '游戏结束！',
     hitBoundary: '撞到边界！',
-    grew: '变长 +1',
+    grew: '变长 +1节',
     slowed: '减速！',
     shortened: '身体缩短！',
     spedUp: '加速！',
@@ -568,10 +271,10 @@ function tr(key, vars = {}) {
 
 const LOOP_WIN_MAPS = new Set(['sphere', 'torus', 'genus2', 'projective', 'mobius', 'klein']);
 const PI1_PANEL_MAPS = new Set(['torus', 'genus2', 'projective', 'mobius', 'klein']);
-const TORUS_CUT_X = GRID_SIZE / 2;
-const TORUS_CUT_Y = GRID_SIZE / 2;
-const KLEIN_CUT_A_X = GRID_SIZE / 2;
-const KLEIN_CUT_B_Y = GRID_SIZE / 4;
+const TORUS_CUT_X = CUT_GRID_SIZE / 2;
+const TORUS_CUT_Y = CUT_GRID_SIZE / 2;
+const KLEIN_CUT_A_X = CUT_GRID_SIZE / 2;
+const KLEIN_CUT_B_Y = CUT_GRID_SIZE / 4;
 const CUT_COLORS = {
   a: '#ff5c8a',
   b: '#48d9ff',
@@ -602,6 +305,8 @@ function applyStaticText() {
   setText('slowLabel', tr('slow'));
   setText('shrinkLabel', tr('shrink'));
   setText('speedUpLabel', tr('speedUp'));
+  setText('portalLabel', tr('portal'));
+  document.getElementById('portalLegend').style.display = MAP_TYPE === 'projective' ? '' : 'none';
   setText('tipText', tr('tip'));
   setText('mapTitle', tr('localMap'));
   setText('pi1Title', tr('pi1Title'));
@@ -629,9 +334,9 @@ let cutOverlayGroup = null;
 function ensureSurfaceGeometry() {
   if (!torusMaterial) {
     torusMaterial = new THREE.MeshStandardMaterial({
-      map: gridTex,
-      roughness: 0.55,
-      metalness: 0.1,
+      map: surfaceTex,
+      roughness: 0.74,
+      metalness: 0,
       side: ['sphere', 'genus2', 'projective', 'mobius', 'klein'].includes(MAP_TYPE) ? THREE.DoubleSide : THREE.FrontSide,
     });
   }
@@ -674,10 +379,12 @@ function ensureSurfaceGeometry() {
   } else if (MAP_TYPE === 'klein') {
     geo = createKleinGeometry();
   } else {
-    geo = new THREE.TorusGeometry(R, r, 64, 32);
+    geo = new THREE.TorusGeometry(R, r, 48, 128);
   }
   torusMesh = new THREE.Mesh(geo, torusMaterial);
   torusMesh.position.set(0, 0, 0);
+  torusMesh.castShadow = true;
+  torusMesh.receiveShadow = true;
   surfaceGroup.add(torusMesh);
 
   if (MAP_TYPE === 'genus2' || MAP_TYPE === 'projective') {
@@ -714,40 +421,40 @@ const CUBE_FACES = {
 };
 const CUBE_TRANSITIONS = {
   F: {
-    L: (x, y) => ({ face: 'L', gx: GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
+    L: (x, y) => ({ face: 'L', gx: CUT_GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
     R: (x, y) => ({ face: 'R', gx: 0, gy: y, dir: { dx: 1, dy: 0 } }),
-    U: (x, y) => ({ face: 'U', gx: x, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    U: (x, y) => ({ face: 'U', gx: x, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
     D: (x, y) => ({ face: 'D', gx: x, gy: 0, dir: { dx: 0, dy: 1 } }),
   },
   R: {
-    L: (x, y) => ({ face: 'F', gx: GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
+    L: (x, y) => ({ face: 'F', gx: CUT_GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
     R: (x, y) => ({ face: 'B', gx: 0, gy: y, dir: { dx: 1, dy: 0 } }),
-    U: (x, y) => ({ face: 'U', gx: GRID_SIZE - 1, gy: GRID_SIZE - 1 - x, dir: { dx: -1, dy: 0 } }),
-    D: (x, y) => ({ face: 'D', gx: GRID_SIZE - 1, gy: x, dir: { dx: -1, dy: 0 } }),
+    U: (x, y) => ({ face: 'U', gx: CUT_GRID_SIZE - 1, gy: CUT_GRID_SIZE - 1 - x, dir: { dx: -1, dy: 0 } }),
+    D: (x, y) => ({ face: 'D', gx: CUT_GRID_SIZE - 1, gy: x, dir: { dx: -1, dy: 0 } }),
   },
   B: {
-    L: (x, y) => ({ face: 'R', gx: GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
+    L: (x, y) => ({ face: 'R', gx: CUT_GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
     R: (x, y) => ({ face: 'L', gx: 0, gy: y, dir: { dx: 1, dy: 0 } }),
-    U: (x, y) => ({ face: 'U', gx: GRID_SIZE - 1 - x, gy: 0, dir: { dx: 0, dy: 1 } }),
-    D: (x, y) => ({ face: 'D', gx: GRID_SIZE - 1 - x, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    U: (x, y) => ({ face: 'U', gx: CUT_GRID_SIZE - 1 - x, gy: 0, dir: { dx: 0, dy: 1 } }),
+    D: (x, y) => ({ face: 'D', gx: CUT_GRID_SIZE - 1 - x, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
   },
   L: {
-    L: (x, y) => ({ face: 'B', gx: GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
+    L: (x, y) => ({ face: 'B', gx: CUT_GRID_SIZE - 1, gy: y, dir: { dx: -1, dy: 0 } }),
     R: (x, y) => ({ face: 'F', gx: 0, gy: y, dir: { dx: 1, dy: 0 } }),
     U: (x, y) => ({ face: 'U', gx: 0, gy: x, dir: { dx: 1, dy: 0 } }),
-    D: (x, y) => ({ face: 'D', gx: 0, gy: GRID_SIZE - 1 - x, dir: { dx: 1, dy: 0 } }),
+    D: (x, y) => ({ face: 'D', gx: 0, gy: CUT_GRID_SIZE - 1 - x, dir: { dx: 1, dy: 0 } }),
   },
   U: {
     L: (x, y) => ({ face: 'L', gx: y, gy: 0, dir: { dx: 0, dy: 1 } }),
-    R: (x, y) => ({ face: 'R', gx: GRID_SIZE - 1 - y, gy: 0, dir: { dx: 0, dy: 1 } }),
-    U: (x, y) => ({ face: 'B', gx: GRID_SIZE - 1 - x, gy: 0, dir: { dx: 0, dy: 1 } }),
+    R: (x, y) => ({ face: 'R', gx: CUT_GRID_SIZE - 1 - y, gy: 0, dir: { dx: 0, dy: 1 } }),
+    U: (x, y) => ({ face: 'B', gx: CUT_GRID_SIZE - 1 - x, gy: 0, dir: { dx: 0, dy: 1 } }),
     D: (x, y) => ({ face: 'F', gx: x, gy: 0, dir: { dx: 0, dy: 1 } }),
   },
   D: {
-    L: (x, y) => ({ face: 'L', gx: GRID_SIZE - 1 - y, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
-    R: (x, y) => ({ face: 'R', gx: y, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
-    U: (x, y) => ({ face: 'F', gx: x, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
-    D: (x, y) => ({ face: 'B', gx: GRID_SIZE - 1 - x, gy: GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    L: (x, y) => ({ face: 'L', gx: CUT_GRID_SIZE - 1 - y, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    R: (x, y) => ({ face: 'R', gx: y, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    U: (x, y) => ({ face: 'F', gx: x, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
+    D: (x, y) => ({ face: 'B', gx: CUT_GRID_SIZE - 1 - x, gy: CUT_GRID_SIZE - 1, dir: { dx: 0, dy: -1 } }),
   },
 };
 
@@ -758,26 +465,11 @@ function cubeVector(faceKey, u01, v01) {
     .add(face.d.clone().multiplyScalar(v01 * 2 - 1));
 }
 
-function cubeCellVector(faceKey, gx, gy) {
-  return cubeVector(faceKey, (gx + 0.5) / GRID_SIZE, (gy + 0.5) / GRID_SIZE);
-}
 
 function cubeSpherePoint(faceKey, u01, v01) {
   return cubeVector(faceKey, u01, v01).normalize().multiplyScalar(getR());
 }
 
-function cubeFaceFromNormal(normal) {
-  let bestFace = 'F';
-  let bestDot = -Infinity;
-  for (const [faceKey, face] of Object.entries(CUBE_FACES)) {
-    const score = face.n.dot(normal);
-    if (score > bestDot) {
-      bestDot = score;
-      bestFace = faceKey;
-    }
-  }
-  return bestFace;
-}
 
 function createCubeSphereGeometry() {
   const segments = 32;
@@ -829,7 +521,7 @@ const GENUS2_RING_R = 0.58;
 const GENUS2_TUBE_R = 0.27;
 const GENUS2_SMOOTH = 0.18;
 const GENUS2_PATCH_CELLS = 6;
-const GENUS2_PATCH_RENDER_SEGMENTS = GENUS2_PATCH_CELLS;
+const GENUS2_PATCH_RENDER_SEGMENTS = GENUS2_PATCH_CELLS * 2;
 const GENUS2_POLYCUBE_SCALE = { x: 0.58, y: 0.55, z: 0.54 };
 const GENUS2_BASE_FACE = 'G2_0_0_0_PZ';
 
@@ -853,13 +545,21 @@ function genus2Field(x, y, z) {
   return smoothMin(left, right, GENUS2_SMOOTH * fieldScale);
 }
 
+function genus2FieldGradient(x, y, z) {
+  const offset = GENUS2_CENTER_OFFSET * fieldScale;
+  function torus(cx) {
+    const px = x - cx, radial = Math.max(1e-12, Math.hypot(px, y));
+    const q = radial - GENUS2_RING_R * fieldScale, length = Math.max(1e-12, Math.hypot(q, z));
+    return { distance: length - GENUS2_TUBE_R * fieldScale,
+      gradient: new THREE.Vector3(q * px / (length * radial), q * y / (length * radial), z / length) };
+  }
+  const a = torus(-offset), b = torus(offset);
+  const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b.distance - a.distance) / (GENUS2_SMOOTH * fieldScale)));
+  return a.gradient.multiplyScalar(h).addScaledVector(b.gradient, 1 - h);
+}
+
 function estimateGenus2Normal(x, y, z) {
-  const e = 0.008 * fieldScale;
-  return new THREE.Vector3(
-    genus2Field(x + e, y, z) - genus2Field(x - e, y, z),
-    genus2Field(x, y + e, z) - genus2Field(x, y - e, z),
-    genus2Field(x, y, z + e) - genus2Field(x, y, z - e),
-  ).normalize();
+  return genus2FieldGradient(x, y, z).normalize();
 }
 
 const GENUS2_FACE_DIRECTIONS = [
@@ -1003,11 +703,13 @@ function genus2RawPoint(faceKey, u, v) {
 
 function projectToGenus2Surface(point) {
   const p = point.clone();
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 16; i++) {
     const value = genus2Field(p.x, p.y, p.z);
-    if (Math.abs(value) < 0.0008 * fieldScale) break;
-    const normal = estimateGenus2Normal(p.x, p.y, p.z);
-    p.addScaledVector(normal, -value);
+    // The position tolerance must be finer than the navigation derivative.
+    // The former coarse tolerance introduced jumps in the tangent frame.
+    if (Math.abs(value) < 1e-10 * fieldScale) break;
+    const gradient = genus2FieldGradient(p.x, p.y, p.z);
+    p.addScaledVector(gradient, -value / Math.max(1e-12, gradient.lengthSq()));
   }
   return p;
 }
@@ -1144,17 +846,18 @@ function genus2CutPathDefs() {
   return [
     {
       label: 'a',
+      // This orientation matches the a,c,A order on the shared stem.
       vertices: [
         genus2CutWaypoint(base, h, h),
         genus2CutWaypoint(base, 0, h),
-        genus2CutWaypoint(base, 0, 0),
-        genus2CutWaypoint('G2_-1_1_0_PZ', n, n),
-        genus2CutWaypoint('G2_-1_1_0_PZ', 0, n),
-        genus2CutWaypoint('G2_-2_0_0_PZ', n, 0),
-        genus2CutWaypoint('G2_-2_0_0_PZ', n, n),
-        genus2CutWaypoint('G2_-1_-1_0_PZ', 0, 0),
-        genus2CutWaypoint('G2_-1_-1_0_PZ', n, 0),
         genus2CutWaypoint(base, 0, n),
+        genus2CutWaypoint('G2_-1_-1_0_PZ', n, 0),
+        genus2CutWaypoint('G2_-1_-1_0_PZ', 0, 0),
+        genus2CutWaypoint('G2_-2_0_0_PZ', n, n),
+        genus2CutWaypoint('G2_-2_0_0_PZ', n, 0),
+        genus2CutWaypoint('G2_-1_1_0_PZ', 0, n),
+        genus2CutWaypoint('G2_-1_1_0_PZ', n, n),
+        genus2CutWaypoint(base, 0, 0),
         genus2CutWaypoint(base, 0, h),
         genus2CutWaypoint(base, h, h),
       ],
@@ -1417,7 +1120,12 @@ function createGenus2Geometry() {
     geo.addGroup(groupStart, verticesPerFace, i);
     groupStart += verticesPerFace;
   }
-  geo.computeVertexNormals();
+  const normals = [];
+  for (let i = 0; i < positions.length; i += 3) {
+    const normal = estimateGenus2Normal(positions[i], positions[i + 1], positions[i + 2]);
+    normals.push(normal.x, normal.y, normal.z);
+  }
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.computeBoundingSphere();
   return geo;
 }
@@ -1475,29 +1183,8 @@ function createMobiusGeometry() {
   return createParametricGridGeometry(128, 20, mobiusPointUV);
 }
 
-function projectiveSquareToDisk(a, b) {
-  return {
-    x: a * Math.sqrt(Math.max(0, 1 - (b * b) / 2)),
-    y: b * Math.sqrt(Math.max(0, 1 - (a * a) / 2)),
-  };
-}
-
 function projectivePointUV(u01, v01) {
-  const a = u01 * 2 - 1;
-  const b = v01 * 2 - 1;
-  const disk = projectiveSquareToDisk(a, b);
-  const radius = Math.min(1, Math.hypot(disk.x, disk.y));
-  const theta = Math.atan2(disk.y, disk.x);
-  const v = radius * Math.PI / 2;
-  const x = Math.cos(theta) * Math.sin(2 * v);
-  const y = Math.sin(theta) * Math.sin(2 * v);
-  const z = Math.cos(v) ** 2 - Math.cos(theta) ** 2 * Math.sin(v) ** 2;
-  const s = 1.35 * fieldScale;
-  return new THREE.Vector3(
-    x * s,
-    z * s * 0.78,
-    y * s,
-  );
+  return crossCapSurfacePoint(THREE, u01, v01, 1.35 * fieldScale);
 }
 
 function createProjectiveGeometry() {
@@ -1518,7 +1205,7 @@ function kleinPointUV(u01, v01) {
     z = -8 * Math.sin(u);
   }
   const y = -tube * Math.sin(v);
-  const s = 0.17 * fieldScale;
+  const s = 0.185 * fieldScale;
   return new THREE.Vector3(
     x * s,
     -z * s * 0.78,
@@ -1535,34 +1222,65 @@ function createKleinGeometry() {
    =========================== */
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07090f);
-scene.fog = new THREE.Fog(0x07090f, 5.5, 13);
+scene.fog = new THREE.Fog(0xe6eee5, 9, 18);
 const surfaceGroup = new THREE.Group();
 scene.add(surfaceGroup);
 
-const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 30);
-camera.position.set(3.5, 2.8, 5.5);
-camera.lookAt(0, 0, 0);
-const DEFAULT_CAMERA_POSITION = new THREE.Vector3(3.5, 2.8, 5.5);
-const GENUS2_CAMERA_POSITION = new THREE.Vector3(2.75, 2.2, 4.32);
-const MOBILE_CAMERA_DISTANCE_SCALE = 0.84;
+const DEFAULT_CAMERA_POSITION = new THREE.Vector3(2.94, 2.352, 4.62).multiplyScalar(0.8);
+const GENUS2_CAMERA_POSITION = new THREE.Vector3(2.75, 2.2, 4.32).multiplyScalar(0.8);
+const MOBILE_CAMERA_DISTANCE_SCALE = 0.95;
 const MOBILE_VIEW_QUERY = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-width: 980px)');
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 30);
+camera.position.copy(DEFAULT_CAMERA_POSITION);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
 container.appendChild(renderer.domElement);
 
 // Lights
-const ambient = new THREE.AmbientLight(0x8aa2c8, 1.15);
+const ambient = new THREE.HemisphereLight(0xfff9df, 0x9ebeb2, 1.65);
 scene.add(ambient);
-const key = new THREE.DirectionalLight(0xffffff, 2.5);
-key.position.set(5, 8, 5);
+const key = new THREE.DirectionalLight(0xffefd6, 2.5);
+key.position.set(-3, 7, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = key.shadow.camera.bottom = -3.8;
+key.shadow.camera.right = key.shadow.camera.top = 3.8;
+key.shadow.camera.near = 0.5;
+key.shadow.camera.far = 18;
+key.shadow.normalBias = 0.025;
+key.shadow.bias = -0.0001;
+key.shadow.radius = 3;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x7ee0c2, 1.45);
-rim.position.set(-3, -1, -3);
+const rim = new THREE.DirectionalLight(0xd8edf4, 1.7);
+rim.position.set(4, 2, -5);
 scene.add(rim);
+
+// A soft studio shadow grounds the floating surface without adding obstacles.
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = shadowCanvas.height = 128;
+const shadowContext = shadowCanvas.getContext('2d');
+const shadowGradient = shadowContext.createRadialGradient(64, 64, 5, 64, 64, 64);
+shadowGradient.addColorStop(0, 'rgba(48,75,65,0.20)');
+shadowGradient.addColorStop(0.5, 'rgba(48,75,65,0.10)');
+shadowGradient.addColorStop(1, 'rgba(48,75,65,0)');
+shadowContext.fillStyle = shadowGradient;
+shadowContext.fillRect(0, 0, 128, 128);
+const studioShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(5, 4),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false }),
+);
+studioShadow.rotation.x = -Math.PI / 2;
+studioShadow.position.y = -1.9;
+scene.add(studioShadow);
 
 const VIEW_MIN_DISTANCE = 2.5;
 const VIEW_MAX_DISTANCE = 8;
@@ -1657,6 +1375,7 @@ function stopSurfaceDrag(e) {
 
 renderer.domElement.addEventListener('pointerup', stopSurfaceDrag);
 renderer.domElement.addEventListener('pointercancel', stopSurfaceDrag);
+renderer.domElement.addEventListener('lostpointercapture', stopSurfaceDrag);
 renderer.domElement.addEventListener('wheel', e => {
   e.preventDefault();
   const distance = camera.position.length();
@@ -1667,6 +1386,11 @@ renderer.domElement.addEventListener('wheel', e => {
    DYNAMIC SURFACE TEXTURE
    =========================== */
 const TEX_SIZE = 512;
+// Texture subdivisions are visual only and independent of the topology cuts.
+const SURFACE_GRID = {
+  torus: [40, 16], sphere: [8, 8], genus2: [4, 4],
+  mobius: [40, 6], projective: [24, 24], klein: [36, 20],
+};
 const texCanvas = document.createElement('canvas');
 const texCtx = texCanvas.getContext('2d');
 const markCanvasFront = document.createElement('canvas');
@@ -1677,13 +1401,13 @@ texCanvas.width = TEX_SIZE;
 texCanvas.height = TEX_SIZE;
 markCanvasFront.width = markCanvasBack.width = TEX_SIZE;
 markCanvasFront.height = markCanvasBack.height = TEX_SIZE;
-const cellPx = TEX_SIZE / GRID_SIZE;
+const cellPx = TEX_SIZE / CUT_GRID_SIZE;
 
-const gridTex = new THREE.CanvasTexture(texCanvas);
-gridTex.wrapS = gridTex.wrapT = THREE.ClampToEdgeWrapping;
-gridTex.colorSpace = THREE.SRGBColorSpace;
+const surfaceTex = new THREE.CanvasTexture(texCanvas);
+surfaceTex.wrapS = surfaceTex.wrapT = THREE.ClampToEdgeWrapping;
+surfaceTex.colorSpace = THREE.SRGBColorSpace;
 // Keep canvas row 0 aligned with each parametrized face's v=0 edge.
-gridTex.flipY = false;
+surfaceTex.flipY = false;
 const markTexFront = new THREE.CanvasTexture(markCanvasFront);
 const markTexBack = new THREE.CanvasTexture(markCanvasBack);
 markTexFront.wrapS = markTexFront.wrapT = THREE.ClampToEdgeWrapping;
@@ -1739,102 +1463,6 @@ function createMarkMaterial(map, side) {
   });
 }
 
-function textureCellPx() {
-  if (MAP_TYPE === 'sphere') return SPHERE_FACE_TEX_SIZE / GRID_SIZE;
-  if (MAP_TYPE === 'genus2') return GENUS2_FACE_TEX_SIZE / GENUS2_PATCH_CELLS;
-  return TEX_SIZE / GRID_SIZE;
-}
-
-function markContextFor(item) {
-  if (MAP_TYPE === 'sphere') {
-    return sphereMarkCtxFront[item.face || 'F'];
-  }
-  if (MAP_TYPE === 'genus2') {
-    return genus2MarkCtx[item.face || genus2StartFaceKey()];
-  }
-  return item.side === -1 ? markCtxBack : markCtxFront;
-}
-
-function cellCenter(gx, gy, face = 'F') {
-  const size = MAP_TYPE === 'sphere'
-    ? SPHERE_FACE_TEX_SIZE
-    : (MAP_TYPE === 'genus2' ? GENUS2_FACE_TEX_SIZE : TEX_SIZE);
-  const gridSize = MAP_TYPE === 'genus2' ? GENUS2_PATCH_CELLS : GRID_SIZE;
-  const px = size / gridSize;
-  return {
-    x: (gx + 0.5) * px,
-    y: (gy + 0.5) * px,
-  };
-}
-
-function drawFoodMark(ctx, f) {
-  const { x: cx, y: cy } = cellCenter(f.gx, f.gy, f.face);
-  const px = textureCellPx();
-  const def = FOOD_DEF[f.type];
-  const ageLeft = 1 - f.age / FOOD_LIFETIME;
-  const time = performance.now() / 1000;
-  const pulse = 0.82 + 0.18 * Math.sin(time * 4 + f.gx * 2.5 + f.gy * 3.1);
-  const pad = Math.max(1.5, px * 0.10);
-  ctx.fillStyle = '#' + def.color.toString(16).padStart(6, '0');
-  ctx.globalAlpha = (0.65 + 0.35 * ageLeft) * pulse;
-  ctx.fillRect(cx - px / 2 + pad, cy - px / 2 + pad, px - pad * 2, px - pad * 2);
-  ctx.globalAlpha = 0.36;
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = Math.max(1, px * 0.05);
-  ctx.strokeRect(cx - px / 2 + pad, cy - px / 2 + pad, px - pad * 2, px - pad * 2);
-  ctx.globalAlpha = 1;
-}
-
-function drawSnakeMark(ctx, s, i) {
-  const center = cellCenter(s.gx, s.gy, s.face);
-  const px = textureCellPx();
-  const sx = center.x - px / 2;
-  const sy = center.y - px / 2;
-  const pad = 1;
-  if (i === 0) {
-    ctx.fillStyle = '#ffdd57';
-    ctx.fillRect(sx + pad, sy + pad, px - pad * 2, px - pad * 2);
-    const dir = direction;
-    const cx = center.x;
-    const cy = center.y;
-    const er = px * 0.10;
-    ctx.fillStyle = '#061018';
-    let ex1, ey1, ex2, ey2;
-    if (dir.dx === 1)      { ex1 = cx + px*0.18; ey1 = cy - px*0.18; ex2 = cx + px*0.18; ey2 = cy + px*0.18; }
-    else if (dir.dx === -1) { ex1 = cx - px*0.18; ey1 = cy - px*0.18; ex2 = cx - px*0.18; ey2 = cy + px*0.18; }
-    else if (dir.dy === -1) { ex1 = cx - px*0.18; ey1 = cy - px*0.18; ex2 = cx + px*0.18; ey2 = cy - px*0.18; }
-    else                   { ex1 = cx - px*0.18; ey1 = cy + px*0.18; ex2 = cx + px*0.18; ey2 = cy + px*0.18; }
-    ctx.beginPath(); ctx.arc(ex1, ey1, er, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ex2, ey2, er, 0, Math.PI*2); ctx.fill();
-  } else {
-    const alpha = 0.55 + 0.45 * (1 - i / Math.max(snake.length, 1));
-    ctx.fillStyle = `rgba(255,140,66,${alpha.toFixed(2)})`;
-    ctx.fillRect(sx + pad, sy + pad, px - pad * 2, px - pad * 2);
-  }
-}
-
-function drawSurfaceGrid(ctx, size) {
-  if (MAP_TYPE === 'projective') {
-    ctx.strokeStyle = 'rgba(168,228,210,0.11)';
-    ctx.lineWidth = 1;
-    const px = size / GRID_SIZE;
-    for (let i = 1; i < GRID_SIZE; i++) {
-      const pos = i * px;
-      ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, size); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(size, pos); ctx.stroke();
-    }
-    return;
-  }
-  ctx.strokeStyle = 'rgba(168,228,210,0.26)';
-  ctx.lineWidth = 1;
-  const gridSize = MAP_TYPE === 'genus2' ? GENUS2_PATCH_CELLS : GRID_SIZE;
-  const px = size / gridSize;
-  for (let i = 0; i <= gridSize; i++) {
-    const pos = i * px;
-    ctx.beginPath(); ctx.moveTo(pos, 0); ctx.lineTo(pos, size); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, pos); ctx.lineTo(size, pos); ctx.stroke();
-  }
-}
 
 function drawCutLabel(ctx, label, x, y, color, radius) {
   ctx.save();
@@ -1877,7 +1505,7 @@ function drawTorusCutMarks(ctx) {
 function drawProjectiveCutMarks(ctx) {
   if (MAP_TYPE !== 'projective') return;
   const size = TEX_SIZE;
-  const px = TEX_SIZE / GRID_SIZE;
+  const px = TEX_SIZE / CUT_GRID_SIZE;
   ctx.save();
   ctx.globalAlpha = 0.96;
   ctx.lineCap = 'round';
@@ -1894,7 +1522,7 @@ function drawProjectiveCutMarks(ctx) {
 function drawKleinCutMarks(ctx) {
   if (MAP_TYPE !== 'klein') return;
   const size = TEX_SIZE;
-  const px = TEX_SIZE / GRID_SIZE;
+  const px = TEX_SIZE / CUT_GRID_SIZE;
   const x = KLEIN_CUT_A_X * px;
   const y = KLEIN_CUT_B_Y * px;
   ctx.save();
@@ -1912,41 +1540,6 @@ function drawKleinCutMarks(ctx) {
   ctx.restore();
 }
 
-function drawGenus2CutMark(ctx, cut) {
-  const px = GENUS2_FACE_TEX_SIZE / GENUS2_PATCH_CELLS;
-  let x1, y1, x2, y2;
-  if (cut.edge === 'L') {
-    x1 = x2 = cut.gx * px;
-    y1 = cut.gy * px;
-    y2 = (cut.gy + 1) * px;
-  } else if (cut.edge === 'R') {
-    x1 = x2 = (cut.gx + 1) * px;
-    y1 = cut.gy * px;
-    y2 = (cut.gy + 1) * px;
-  } else if (cut.edge === 'U') {
-    x1 = cut.gx * px;
-    x2 = (cut.gx + 1) * px;
-    y1 = y2 = cut.gy * px;
-  } else {
-    x1 = cut.gx * px;
-    x2 = (cut.gx + 1) * px;
-    y1 = y2 = (cut.gy + 1) * px;
-  }
-
-  ctx.save();
-  ctx.globalAlpha = 0.98;
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = cut.color;
-  ctx.lineWidth = 18;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  if (cut.showLabel) {
-    drawCutLabel(ctx, cut.label, (x1 + x2) / 2, (y1 + y2) / 2, cut.color, px * 0.24);
-  }
-  ctx.restore();
-}
 
 function drawTopologyCutMarks() {
   if (!topologyHintsVisible) return;
@@ -1956,12 +1549,41 @@ function drawTopologyCutMarks() {
   drawKleinCutMarks(markCtxBack);
 }
 
+function drawSurfaceGrid(ctx, size) {
+  const [columns, rows] = SURFACE_GRID[MAP_TYPE];
+  const width = size / columns, height = size / rows;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 253, 239, 0.07)';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      if ((x + y) % 2 === 0) ctx.fillRect(x * width, y * height, width, height);
+    }
+  }
+  ctx.strokeStyle = 'rgba(39, 58, 52, 0.2)';
+  ctx.lineWidth = Math.max(0.8, width * 0.055);
+  ctx.beginPath();
+  for (let x = 0; x <= columns; x++) {
+    ctx.moveTo(x * width, 0); ctx.lineTo(x * width, size);
+  }
+  ctx.stroke();
+  ctx.lineWidth = Math.max(0.8, height * 0.055);
+  ctx.beginPath();
+  for (let y = 0; y <= rows; y++) {
+    ctx.moveTo(0, y * height); ctx.lineTo(size, y * height);
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+let textureHintState = null;
 function redrawTexture() {
+  // Surface and cut textures are static between hint toggles. Actors are meshes.
+  if (textureHintState === topologyHintsVisible) return;
+  textureHintState = topologyHintsVisible;
   const ctx = texCtx;
   const size = TEX_SIZE;
 
   // Background
-  ctx.fillStyle = '#5f7f92';
+  ctx.fillStyle = SURFACE_PALETTE[MAP_TYPE];
   ctx.fillRect(0, 0, size, size);
 
   drawSurfaceGrid(ctx, size);
@@ -1978,15 +1600,7 @@ function redrawTexture() {
 
   drawTopologyCutMarks();
 
-  for (const f of foods) {
-    drawFoodMark(markContextFor(f), f);
-  }
-
-  for (let i = snake.length - 1; i >= 0; i--) {
-    drawSnakeMark(markContextFor(snake[i]), snake[i], i);
-  }
-
-  gridTex.needsUpdate = true;
+  surfaceTex.needsUpdate = true;
   markTexFront.needsUpdate = true;
   markTexBack.needsUpdate = true;
   for (const faceKey of CUBE_FACE_KEYS) {
@@ -2001,81 +1615,180 @@ function redrawTexture() {
 /* ===========================
    COORDINATE SYSTEM
    =========================== */
-function to3D(gx, gy, face = 'F') {
-  if (MAP_TYPE === 'genus2') {
-    const p = genus2Point(gx, gy, face || genus2StartFaceKey());
-    return { x: p.x, y: p.y, z: p.z };
-  }
-  if (MAP_TYPE === 'projective') {
-    const p = projectivePointUV((gx + 0.5) / GRID_SIZE, (gy + 0.5) / GRID_SIZE);
-    return { x: p.x, y: p.y, z: p.z };
-  }
+// Shared parametrizations for continuous motion and 3D rendering.
+// Topological cuts use a reference cell decomposition, without snapping motion.
+function surfacePoint(p) {
+  if (MAP_TYPE === 'sphere') return cubeSpherePoint(p.face || 'F', p.u, p.v);
+  if (MAP_TYPE === 'genus2') return genus2SurfacePoint(p.face || genus2StartFaceKey(), p.u, p.v);
+  if (MAP_TYPE === 'projective') return projectivePointUV(p.u, p.v);
+  if (MAP_TYPE === 'mobius') return mobiusPointUV(p.u, p.v);
+  if (MAP_TYPE === 'klein') return kleinPointUV(p.u, p.v);
+  const theta = p.u * Math.PI * 2, phi = p.v * Math.PI * 2;
+  const radial = getR() + getr() * Math.cos(phi);
+  return new THREE.Vector3(radial * Math.cos(theta), radial * Math.sin(theta), getr() * Math.sin(phi));
+}
+
+function continuousPatchTransition(p, edge) {
+  const horizontal = edge === 'L' || edge === 'R';
+  let start, end, targetFace, inward;
   if (MAP_TYPE === 'sphere') {
-    const p = cubeSpherePoint(face, (gx + 0.5) / GRID_SIZE, (gy + 0.5) / GRID_SIZE);
-    return { x: p.x, y: p.y, z: p.z };
+    const span = CUT_GRID_SIZE - 1;
+    const transition = CUBE_TRANSITIONS[p.face || 'F'][edge];
+    const at = t => transition(
+      horizontal ? (edge === 'L' ? 0 : span) : t * span,
+      horizontal ? t * span : (edge === 'U' ? 0 : span),
+    );
+    const a = at(0), b = at(1);
+    start = { u: a.gx / span, v: a.gy / span };
+    end = { u: b.gx / span, v: b.gy / span };
+    targetFace = a.face; inward = { u: a.dir.dx, v: a.dir.dy };
+  } else {
+    const topology = getGenus2Topology();
+    const face = topology.faceMap.get(p.face);
+    const transition = face.transitions[edge];
+    const target = topology.faceMap.get(transition.face);
+    start = genus2LocalUVFromVoxel(target, genus2EdgePoint(face, edge, 0));
+    end = genus2LocalUVFromVoxel(target, genus2EdgePoint(face, edge, 1));
+    targetFace = transition.face;
+    const direction = genus2InwardDirection(transition.edge);
+    inward = { u: direction.dx, v: direction.dy };
   }
-  if (MAP_TYPE === 'mobius') {
-    const p = mobiusPointUV(gx / GRID_SIZE, gy / (GRID_SIZE - 1));
-    return { x: p.x, y: p.y, z: p.z };
-  }
-  if (MAP_TYPE === 'klein') {
-    const p = kleinPointUV(gx / GRID_SIZE, gy / GRID_SIZE);
-    return { x: p.x, y: p.y, z: p.z };
-  }
-  const R = getR();
-  const r = getr();
-  const theta = (gx / GRID_SIZE) * Math.PI * 2;
-  const cosTheta = Math.cos(theta);
-  const sinTheta = Math.sin(theta);
-  const phi = (gy / GRID_SIZE) * Math.PI * 2;
-  const cosPhi = Math.cos(phi);
-  const sinPhi = Math.sin(phi);
-  return {
-    x: (R + r * cosPhi) * cosTheta,
-    y: r * sinPhi,
-    z: (R + r * cosPhi) * sinTheta,
+  const sign = edge === 'L' || edge === 'U' ? -1 : 1;
+  const distance = edge === 'L' ? -p.u : edge === 'R' ? p.u - 1 : edge === 'U' ? -p.v : p.v - 1;
+  const t = horizontal ? p.v : p.u;
+  const tangent = horizontal ? p.dv : p.du;
+  const outward = sign * (horizontal ? p.du : p.dv);
+  return { ...p, face: targetFace,
+    u: start.u + (end.u - start.u) * t + inward.u * distance,
+    v: start.v + (end.v - start.v) * t + inward.v * distance,
+    du: (end.u - start.u) * tangent + inward.u * outward,
+    dv: (end.v - start.v) * tangent + inward.v * outward,
   };
 }
 
-function surfaceNormal(gx, gy, face = 'F') {
-  if (MAP_TYPE === 'genus2') {
-    const p = genus2Point(gx, gy, face || genus2StartFaceKey());
-    return estimateGenus2Normal(p.x, p.y, p.z);
-  }
-  if (MAP_TYPE === 'projective') {
-    const u = gx / GRID_SIZE;
-    const v = gy / GRID_SIZE;
-    const step = 1 / GRID_SIZE;
-    const du = projectivePointUV(u + step, v).sub(projectivePointUV(u - step, v));
-    const dv = projectivePointUV(u, v + step).sub(projectivePointUV(u, v - step));
-    return new THREE.Vector3().crossVectors(du, dv).normalize();
-  }
-  if (MAP_TYPE === 'mobius' || MAP_TYPE === 'klein') {
-    const u = gx / GRID_SIZE;
-    const v = MAP_TYPE === 'mobius' ? gy / (GRID_SIZE - 1) : gy / GRID_SIZE;
-    const pointFn = MAP_TYPE === 'mobius' ? mobiusPointUV : kleinPointUV;
-    const du = pointFn(u + 1 / GRID_SIZE, v).sub(pointFn(u - 1 / GRID_SIZE, v));
-    const dvStep = 1 / (GRID_SIZE - 1);
-    const dv = pointFn(u, v + dvStep).sub(pointFn(u, v - dvStep));
-    return new THREE.Vector3().crossVectors(du, dv).normalize();
-  }
-  if (MAP_TYPE === 'sphere') {
-    return cubeSpherePoint(face, (gx + 0.5) / GRID_SIZE, (gy + 0.5) / GRID_SIZE).normalize();
-  }
-  const R = getR();
-  const r = getr();
-  const theta = (gx / GRID_SIZE) * Math.PI * 2;
-  const cosTheta = Math.cos(theta);
-  const sinTheta = Math.sin(theta);
-  const phi = (gy / GRID_SIZE) * Math.PI * 2;
-  const cosPhi = Math.cos(phi);
-  const sinPhi = Math.sin(phi);
-  return new THREE.Vector3(
-    cosPhi * cosTheta,
-    sinPhi,
-    cosPhi * sinTheta,
-  );
+const navigation = createSurfaceNavigator({
+  THREE, mapType: MAP_TYPE, resolution: MAP_TYPE === 'genus2' ? GENUS2_PATCH_CELLS : CUT_GRID_SIZE,
+  // RP² motion uses the smooth cover, independently of the cross-cap's pinches.
+  pointAt: MAP_TYPE === 'projective'
+    ? p => projectiveSpherePoint(THREE, p.u, p.v).multiplyScalar(1.35 * (p.side ?? 1))
+    : surfacePoint,
+  patchTransition: continuousPatchTransition,
+  normalAt: (p, position, du, dv) => {
+    if (MAP_TYPE === 'sphere') return position.clone().normalize();
+    if (MAP_TYPE === 'projective') return position.clone().normalize().negate();
+    if (MAP_TYPE === 'genus2') return estimateGenus2Normal(position.x, position.y, position.z);
+    return new THREE.Vector3().crossVectors(du, dv).multiplyScalar(p.side ?? 1);
+  },
+  advanceTopology: advanceTopologyState, cloneTopology: cloneTopologyState, emptyTopology: emptyTopologyState,
+});
+
+function atlasSpherePoint(p) {
+  if (MAP_TYPE === 'sphere') return cubeSpherePoint(p.face || 'F', p.u, p.v).normalize();
+  return projectiveSpherePoint(THREE, p.u, p.v);
 }
+
+function atlasPointFromSphere(s) {
+  if (MAP_TYPE === 'sphere') {
+    let face = 'F';
+    for (const key of CUBE_FACE_KEYS) if (s.dot(CUBE_FACES[key].n) > s.dot(CUBE_FACES[face].n)) face = key;
+    const basis = CUBE_FACES[face], denominator = s.dot(basis.n);
+    return { face, u: (s.dot(basis.r) / denominator + 1) / 2, v: (s.dot(basis.d) / denominator + 1) / 2 };
+  }
+  const n = s.clone();
+  if (n.z < 0) n.negate();
+  const sine = Math.hypot(n.x, n.y), radius = Math.atan2(sine, n.z) * 2 / Math.PI;
+  const x = sine > 1e-10 ? n.x * radius / sine : 0, y = sine > 1e-10 ? n.y * radius / sine : 0;
+  const difference = x * x - y * y;
+  const aa = 2 + difference, bb = 2 - difference;
+  const a = Math.sign(x) * Math.sqrt(Math.max(0, (aa - Math.sqrt(Math.max(0, aa * aa - 8 * x * x))) / 2));
+  const b = Math.sign(y) * Math.sqrt(Math.max(0, (bb - Math.sqrt(Math.max(0, bb * bb - 8 * y * y))) / 2));
+  return { face: null, u: Math.max(0, Math.min(1, (a + 1) / 2)), v: Math.max(0, Math.min(1, (b + 1) / 2)) };
+}
+
+const atlas = createSurfaceAtlas({ THREE, navigation, mapType: MAP_TYPE,
+  sphereAt: atlasSpherePoint, sphereToPoint: atlasPointFromSphere, sphereScale: MAP_TYPE === 'projective' ? 1.35 : BASE_R,
+  implicitSurface: MAP_TYPE === 'genus2' ? {
+    value: p => genus2Field(p.x, p.y, p.z),
+    gradient: p => genus2FieldGradient(p.x, p.y, p.z),
+  } : null });
+navigation.setChartFactory(reference => atlas.createChart(reference));
+
+function randomSurfacePoint(random) {
+  const face = MAP_TYPE === 'sphere' ? CUBE_FACE_KEYS[Math.floor(random() * CUBE_FACE_KEYS.length)]
+    : MAP_TYPE === 'genus2' ? getGenus2Topology().faces[Math.floor(random() * getGenus2Topology().faces.length)].key : null;
+  const side = ['mobius', 'klein', 'projective'].includes(MAP_TYPE) && random() < 0.5 ? -1 : 1;
+  return navigation.seed(0.015 + random() * 0.97, 0.015 + random() * 0.97, face, side);
+}
+
+function handleContinuousEvent(event) {
+  if (event.type === 'crossing') {
+    if (topologyStateFormula(event.from.topo) !== topologyStateFormula(event.topo)) {
+      pi1LastStep = describeTopologyMove(event.from, event.move);
+    }
+    return;
+  }
+  if (event.type === 'grow') {
+    if (event.score > best) {
+      best = event.score;
+      localStorage.setItem('snake3dBest_' + MAP_TYPE, best);
+    }
+    addMsg(tr('grew'), 'good');
+  } else if (event.type === 'shrink') addMsg(tr('shortened'), 'warn');
+  else if (event.type === 'slow') addMsg(tr('slowed'), 'good');
+  else if (event.type === 'speedUp') addMsg(tr('spedUp'), 'warn');
+  else if (event.type === 'portal') addMsg(tr('passedPortal'), 'good');
+  else if (event.type === 'cut') addMsg(event.info.failLabel || tr('failTrivial'), 'warn');
+  else if (event.type === 'win') {
+    clearMsgTimer();
+    setMsg(event.info.winText || tr('winNontrivial', { label: event.info.label }), 'good');
+  }
+}
+
+const continuousGame = createContinuousSnake({
+  navigation, classifyLoop: topologyDifferenceInfo, randomPoint: randomSurfacePoint,
+  portalSettings: MAP_TYPE === 'projective' ? PROJECTIVE_PORTALS : null,
+  initialSpeed: THREE.MathUtils.clamp(0.9 * 150 / INITIAL_SPEED_MS, 0.35, 2.5),
+  foodWeights: Object.fromEntries(Object.entries(FOOD_DEF).map(([name, def]) => [name, def.weight])),
+  onEvent: handleContinuousEvent,
+});
+
+function syncContinuousState() {
+  const state = continuousGame.state();
+  snake = state.snake; foods = state.foods; direction = state.direction;
+  score = state.score; speed = state.speed; running = state.running; paused = state.paused;
+  return state;
+}
+
+function visualSurfaceFrame(item) {
+  const frame = navigation.frame(item);
+  return MAP_TYPE === 'projective'
+    ? crossCapFrame(THREE, frame.position, frame.forward, 1.35 * fieldScale)
+    : frame;
+}
+
+function visualCellFrame(item) {
+  const frame = visualSurfaceFrame(item);
+  const state = continuousGame.state();
+  const passage = state.passages.find(p => Math.abs(item.s - p.s) < p.length * .5);
+  let teleportScale = 1;
+  if (passage) {
+    const t = Math.abs(item.s - passage.s) / (passage.length * .5);
+    teleportScale = .08 + .92 * t * t * (3 - 2 * t);
+  }
+  return { position: frame.position, normal: frame.normal, forward: frame.forward,
+    radius: state.radius * teleportScale, length: state.spacing * .65 * teleportScale, reach: state.radius * 4.2 };
+}
+
+function visualFrameBetween(from, to, t) {
+  return visualCellFrame(continuousGame.sampleAt(from.s + (to.s - from.s) * t));
+}
+
+const clayActors = createClayActors({
+  THREE, parent: surfaceGroup, frameAt: visualCellFrame, frameBetween: visualFrameBetween,
+  getState: () => continuousGame.state(),
+});
+let portalActors = null;
+
 
 function disposeMaterial(material) {
   if (Array.isArray(material)) {
@@ -2190,8 +1903,8 @@ function projectiveBoundaryOverlayPoints() {
 }
 
 function kleinCutOverlayPaths() {
-  const uA = KLEIN_CUT_A_X / GRID_SIZE;
-  const vB = KLEIN_CUT_B_Y / GRID_SIZE;
+  const uA = KLEIN_CUT_A_X / CUT_GRID_SIZE;
+  const vB = KLEIN_CUT_B_Y / CUT_GRID_SIZE;
   return [
     {
       label: 'a',
@@ -2244,56 +1957,18 @@ function createCutOverlayGroup() {
    SNAKE
    =========================== */
 let snake = [];
-let direction, nextDir, chartDisplayDir, chartMirror;
+let direction;
 let pi1LastStep = null;
 
 function wrapGrid(v) {
-  return ((v % GRID_SIZE) + GRID_SIZE) % GRID_SIZE;
+  return ((v % CUT_GRID_SIZE) + CUT_GRID_SIZE) % CUT_GRID_SIZE;
 }
 
-function clampCell(v) {
-  return Math.max(0, Math.min(GRID_SIZE - 1, v));
-}
 
 function clampGenus2Cell(v) {
   return Math.max(0, Math.min(GENUS2_PATCH_CELLS - 1, v));
 }
 
-function normalizeCubeSpherePosition(gx, gy, dir, side, faceKey) {
-  let currentFace = faceKey || 'F';
-  let ndir = dir ? { ...dir } : null;
-  let guard = 0;
-  while ((gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) && guard++ < 12) {
-    let edge;
-    let overshoot;
-    if (gx < 0) {
-      edge = 'L';
-      overshoot = -gx - 1;
-    } else if (gx >= GRID_SIZE) {
-      edge = 'R';
-      overshoot = gx - GRID_SIZE;
-    } else if (gy < 0) {
-      edge = 'U';
-      overshoot = -gy - 1;
-    } else {
-      edge = 'D';
-      overshoot = gy - GRID_SIZE;
-    }
-
-    const transition = CUBE_TRANSITIONS[currentFace][edge](clampCell(gx), clampCell(gy));
-    ndir = transition.dir;
-    gx = transition.gx + ndir.dx * overshoot;
-    gy = transition.gy + ndir.dy * overshoot;
-    currentFace = transition.face;
-  }
-  return {
-    gx: clampCell(gx),
-    gy: clampCell(gy),
-    dir: ndir,
-    side,
-    face: currentFace,
-  };
-}
 
 function genus2InwardDirection(edge) {
   if (edge === 'L') return { dx: 1, dy: 0 };
@@ -2369,65 +2044,6 @@ function normalizeGenus2Position(gx, gy, dir, side, faceKey) {
   };
 }
 
-function normalizeGridPosition(gx, gy, dir = null, side = 1, face = null) {
-  const ndir = dir ? { ...dir } : null;
-  let nside = side;
-  let mirror = 1;
-
-  if (MAP_TYPE === 'sphere') {
-    return normalizeCubeSpherePosition(gx, gy, ndir, nside, face || 'F');
-  }
-
-  if (MAP_TYPE === 'genus2') {
-    return normalizeGenus2Position(gx, gy, ndir, nside, face || genus2StartFaceKey());
-  }
-
-  if (MAP_TYPE === 'projective') {
-    while (gx < 0 || gx >= GRID_SIZE) {
-      gx += gx < 0 ? GRID_SIZE : -GRID_SIZE;
-      gy = GRID_SIZE - 1 - gy;
-      mirror *= -1;
-      if (ndir) ndir.dy *= -1;
-    }
-    while (gy < 0 || gy >= GRID_SIZE) {
-      gy += gy < 0 ? GRID_SIZE : -GRID_SIZE;
-      gx = GRID_SIZE - 1 - gx;
-      mirror *= -1;
-      if (ndir) ndir.dx *= -1;
-    }
-    return { gx, gy, dir: ndir, side: 1, mirror };
-  }
-
-  if (MAP_TYPE === 'mobius') {
-    while (gx < 0 || gx >= GRID_SIZE) {
-      gx += gx < 0 ? GRID_SIZE : -GRID_SIZE;
-      gy = GRID_SIZE - 1 - gy;
-      nside *= -1;
-      mirror *= -1;
-      if (ndir) ndir.dy *= -1;
-    }
-    while (gy < 0 || gy >= GRID_SIZE) {
-      gy = gy < 0 ? -gy - 1 : (GRID_SIZE - 1) - (gy - GRID_SIZE);
-      nside *= -1;
-      mirror *= -1;
-      if (ndir) ndir.dy *= -1;
-    }
-    return { gx, gy, dir: ndir, side: nside, mirror };
-  }
-
-  if (MAP_TYPE === 'klein') {
-    while (gx < 0 || gx >= GRID_SIZE) {
-      gx += gx < 0 ? GRID_SIZE : -GRID_SIZE;
-      gy = wrapGrid(GRID_SIZE / 2 - 1 - gy);
-      nside *= -1;
-      mirror *= -1;
-      if (ndir) ndir.dy *= -1;
-    }
-    return { gx, gy: wrapGrid(gy), dir: ndir, side: nside, mirror };
-  }
-
-  return { gx: wrapGrid(gx), gy: wrapGrid(gy), dir: ndir, side: nside, mirror };
-}
 
 function inverseLetter(letter) {
   return letter === letter.toLowerCase() ? letter.toUpperCase() : letter.toLowerCase();
@@ -2592,9 +2208,9 @@ function cloneTopologyState(state) {
 function torusStepDelta(from, moveDir) {
   let wx = 0;
   let wy = 0;
-  if (moveDir.dx === 1 && (from.gx + 1) % GRID_SIZE === TORUS_CUT_X) wx = 1;
+  if (moveDir.dx === 1 && (from.gx + 1) % CUT_GRID_SIZE === TORUS_CUT_X) wx = 1;
   if (moveDir.dx === -1 && from.gx === TORUS_CUT_X) wx = -1;
-  if (moveDir.dy === 1 && (from.gy + 1) % GRID_SIZE === TORUS_CUT_Y) wy = 1;
+  if (moveDir.dy === 1 && (from.gy + 1) % CUT_GRID_SIZE === TORUS_CUT_Y) wy = 1;
   if (moveDir.dy === -1 && from.gy === TORUS_CUT_Y) wy = -1;
   return { wx, wy };
 }
@@ -2702,9 +2318,9 @@ function genus2StepWord(from, moveDir) {
 }
 
 function boundaryCrossingEdge(from, moveDir) {
-  if (moveDir.dx === 1 && from.gx === GRID_SIZE - 1) return 'R';
+  if (moveDir.dx === 1 && from.gx === CUT_GRID_SIZE - 1) return 'R';
   if (moveDir.dx === -1 && from.gx === 0) return 'L';
-  if (moveDir.dy === 1 && from.gy === GRID_SIZE - 1) return 'D';
+  if (moveDir.dy === 1 && from.gy === CUT_GRID_SIZE - 1) return 'D';
   if (moveDir.dy === -1 && from.gy === 0) return 'U';
   return null;
 }
@@ -2716,9 +2332,9 @@ function projectiveStepWord(from, moveDir) {
 function mobiusStepDelta(from, moveDir) {
   let w = 0;
   let boundary = 0;
-  if (moveDir.dx === 1 && from.gx === GRID_SIZE - 1) w = 1;
+  if (moveDir.dx === 1 && from.gx === CUT_GRID_SIZE - 1) w = 1;
   if (moveDir.dx === -1 && from.gx === 0) w = -1;
-  if (moveDir.dy === 1 && from.gy === GRID_SIZE - 1) boundary = 1;
+  if (moveDir.dy === 1 && from.gy === CUT_GRID_SIZE - 1) boundary = 1;
   if (moveDir.dy === -1 && from.gy === 0) boundary = 1;
   return { w, boundary };
 }
@@ -2777,7 +2393,12 @@ function kleinStepWord(from, moveDir, state = from?.topo) {
 function advanceKleinTopologyState(state, from, moveDir) {
   const current = cloneTopologyState(state);
   const crossing = kleinStepCrossing(from, moveDir, current);
-  const nextYSign = crossing?.label === 'a'
+  // The cut is at u=1/2, while the parameter chart reverses v at u=0/1.
+  // Both change the local-to-cut frame. Missing the chart seam makes a small
+  // contractible rectangle there read bb instead of bB.
+  const seam = boundaryCrossingEdge(from, moveDir);
+  const flipsFrame = (crossing?.label === 'a') !== (seam === 'L' || seam === 'R');
+  const nextYSign = flipsFrame
     ? -current.frame.ySign
     : current.frame.ySign;
   return {
@@ -2821,45 +2442,6 @@ function advanceTopologyState(state, from, moveDir) {
   return null;
 }
 
-function inferStepDirection(from, to) {
-  const directions = [
-    { dx: 1, dy: 0 },
-    { dx: -1, dy: 0 },
-    { dx: 0, dy: 1 },
-    { dx: 0, dy: -1 },
-  ];
-  for (const dir of directions) {
-    const next = normalizeGridPosition(from.gx + dir.dx, from.gy + dir.dy, dir, from.side, from.face);
-    if (
-      !next.blocked &&
-      next.gx === to.gx &&
-      next.gy === to.gy &&
-      sameSurfaceSide(next.side, to.side) &&
-      sameSurfaceFace(next.face, to.face)
-    ) {
-      return dir;
-    }
-  }
-  return null;
-}
-
-function initializeSnakeTopology() {
-  if (!LOOP_WIN_MAPS.has(MAP_TYPE) || snake.length === 0) return;
-  const states = new Array(snake.length);
-  let state = emptyTopologyState();
-  states[snake.length - 1] = cloneTopologyState(state);
-
-  for (let i = snake.length - 1; i > 0; i--) {
-    const dir = inferStepDirection(snake[i], snake[i - 1]);
-    if (dir) state = advanceTopologyState(state, snake[i], dir);
-    states[i - 1] = cloneTopologyState(state);
-  }
-
-  snake = snake.map((segment, i) => ({
-    ...segment,
-    topo: cloneTopologyState(states[i]),
-  }));
-}
 
 function wordFormula(word) {
   return word && word.length > 0 ? word.join('') : '1';
@@ -3061,7 +2643,7 @@ function describeTopologyMove(from, moveDir) {
   return null;
 }
 
-function topologyDifferenceInfo(fromTopo, toTopo) {
+function topologyDifferenceInfo(fromTopo, toTopo, closure = null) {
   if (MAP_TYPE === 'sphere') {
     return {
       nontrivial: true,
@@ -3083,7 +2665,7 @@ function topologyDifferenceInfo(fromTopo, toTopo) {
 
   if (MAP_TYPE === 'mobius') {
     const w = (toTopo?.w || 0) - (fromTopo?.w || 0);
-    const boundary = (toTopo?.boundary || 0) - (fromTopo?.boundary || 0);
+    const boundary = Math.abs((toTopo?.boundary || 0) - (fromTopo?.boundary || 0));
     const crossesBoundary = boundary > 0;
     return {
       nontrivial: w !== 0 && !crossesBoundary,
@@ -3097,6 +2679,11 @@ function topologyDifferenceInfo(fromTopo, toTopo) {
     ...invertTopologyWord(fromTopo?.word || []),
     ...(toTopo?.word || []),
   ];
+  // At the disk boundary a closed loop can end at the antipodal representative
+  // of its start. Complete that final identification even when the connector
+  // has zero length and therefore never crosses a cut in trace().
+  if (MAP_TYPE === 'projective' && closure &&
+      atlasSpherePoint(closure.from).dot(atlasSpherePoint(closure.to)) < 0) rawWord.push('a');
   const word = reduceTopologyWord(rawWord);
   return {
     nontrivial: word.length > 0,
@@ -3109,121 +2696,24 @@ function topologyDifferenceInfo(fromTopo, toTopo) {
 
 function updatePi1Panel() {
   const panel = document.getElementById('pi1-panel');
-  if (!panel) return;
-  if (!topologyHintsVisible || !PI1_PANEL_MAPS.has(MAP_TYPE)) {
-    panel.style.display = 'none';
-    return;
-  }
-  panel.style.display = 'block';
+  panel.style.display = topologyHintsVisible && PI1_PANEL_MAPS.has(MAP_TYPE) ? 'block' : 'none';
+  if (!topologyHintsVisible || !PI1_PANEL_MAPS.has(MAP_TYPE) || !snake.length) return;
+  const head = snake[0], tail = snake[snake.length - 1];
+  const last = pi1LastStep || { step: tr('notMoved'), cut: '-', det: '-' };
   setPi1Text('pi1Rel', topologyRelationFormula());
-
-  const head = snake[0];
-  if (!head) return;
-  const tail = snake[snake.length - 1];
-
-  const last = pi1LastStep || {
-    step: tr('notMoved'),
-    move: '-',
-    cut: '-',
-    det: '-',
-  };
   setPi1Text('pi1Step', last.step, !!last.warn);
-  setPi1Text('pi1Move', last.move);
+  setPi1Text('pi1Move', '(' + head.u.toFixed(3) + ', ' + head.v.toFixed(3) + ')');
   setPi1Text('pi1Cut', last.cut);
   setPi1Text('pi1Det', last.det);
   setPi1Text('pi1Head', topologyStateFormula(head.topo));
   setPi1Text('pi1Tail', topologyStateFormula(tail.topo));
-
-  const bodyInfo = topologyDifferenceInfo(tail.topo, head.topo);
-  setPi1Text('pi1Body', `T^-1 H = ${bodyInfo.reducedLabel}`);
-
-  const dir = nextDir || direction;
-  if (!dir) {
-    setPi1Text('pi1Close', '-');
-    return;
-  }
-  const next = normalizeGridPosition(head.gx + dir.dx, head.gy + dir.dy, dir, head.side, head.face);
-  const hitSelfIdx = next.blocked
-    ? -1
-    : snake.findIndex(s => sameSnakeCell(s, next.gx, next.gy, next.side ?? 1, next.face ?? null));
-  if (hitSelfIdx === -1) {
-    setPi1Text('pi1Close', tr('nextNotClosed'));
-    return;
-  }
-
-  const newTopo = advanceTopologyState(head.topo, head, dir);
-  const hitTopo = cloneTopologyState(snake[hitSelfIdx].topo);
-  const loopInfo = topologyDifferenceInfo(hitTopo, newTopo);
-  const loopFormula = loopInfo.rawWord
-    ? `${wordFormula(loopInfo.rawWord)} -> ${loopInfo.reducedLabel}`
-    : loopInfo.reducedLabel;
-  setPi1Text(
-    'pi1Close',
-    `S${hitSelfIdx}^-1 H' = ${loopFormula} (${loopInfo.nontrivial ? tr('nontrivial') : tr('trivial')})`,
-    !loopInfo.nontrivial,
-  );
+  setPi1Text('pi1Body', 'T⁻¹ H = ' + topologyDifferenceInfo(tail.topo, head.topo).reducedLabel);
+  const closure = continuousGame.state().lastClosure;
+  setPi1Text('pi1Close', closure
+    ? closure.reducedLabel + ' (' + tr(closure.nontrivial ? 'nontrivial' : 'trivial') + ')'
+    : tr('nextNotClosed'), closure && !closure.nontrivial);
 }
 
-function selfClosureInfo(newTopo, hitSelfIdx) {
-  if (!LOOP_WIN_MAPS.has(MAP_TYPE) || snake.length === 0) return null;
-  const hitTopo = cloneTopologyState(snake[hitSelfIdx].topo);
-  return topologyDifferenceInfo(hitTopo, newTopo);
-}
-
-function buildInitialSnake(head, length) {
-  const body = [{ ...head }];
-  const targetLength = Math.max(1, Math.floor(length));
-  let current = { ...head };
-  const backDir = { dx: -1, dy: 0 };
-
-  for (let i = 1; i < targetLength; i++) {
-    const next = normalizeGridPosition(
-      current.gx + backDir.dx,
-      current.gy + backDir.dy,
-      backDir,
-      current.side,
-      current.face,
-    );
-    if (next.blocked) break;
-    current = {
-      gx: next.gx,
-      gy: next.gy,
-      side: next.side ?? 1,
-      face: next.face ?? null,
-    };
-    body.push({ ...current });
-  }
-
-  return body;
-}
-
-function resetSnake() {
-  pi1LastStep = null;
-  if (MAP_TYPE === 'genus2') {
-    const face = genus2StartFaceKey();
-    const gy = Math.floor(GENUS2_PATCH_CELLS / 2);
-    snake = buildInitialSnake(
-      { gx: Math.floor(GENUS2_PATCH_CELLS / 2), gy, side: 1, face },
-      INITIAL_SNAKE_LENGTH,
-    );
-    direction = { dx: 1, dy: 0 };
-    nextDir = { dx: 1, dy: 0 };
-    chartDisplayDir = { dx: 1, dy: 0 };
-    chartMirror = 1;
-    initializeSnakeTopology();
-    return;
-  }
-  const face = MAP_TYPE === 'sphere' ? 'F' : null;
-  snake = buildInitialSnake(
-    { gx: Math.floor(GRID_SIZE / 2), gy: Math.floor(GRID_SIZE / 2), side: 1, face },
-    INITIAL_SNAKE_LENGTH,
-  );
-  direction = { dx: 1, dy: 0 };
-  nextDir = { dx: 1, dy: 0 };
-  chartDisplayDir = { dx: 1, dy: 0 };
-  chartMirror = 1;
-  initializeSnakeTopology();
-}
 
 /* ===========================
    FOOD
@@ -3235,11 +2725,7 @@ let foods = [];
    =========================== */
 let fieldScale = 1.0;
 let score, speed, best, running, paused;
-let spawnTimer;
 let msgTimer = null;
-let tickStartTime = 0;
-let tickInterval = 100;
-let loop = null;
 let topologyHintsVisible = false;
 
 function victoryGoalText() {
@@ -3253,6 +2739,7 @@ function victoryGoalText() {
 }
 
 function updateUI() {
+  syncContinuousState();
   document.getElementById('score').textContent = score;
   document.getElementById('best').textContent = best;
   document.getElementById('goalText').textContent = victoryGoalText();
@@ -3261,13 +2748,11 @@ function updateUI() {
   document.getElementById('topologyHintsBtn').textContent = topologyHintsVisible ? tr('hideHints') : tr('showHints');
 }
 
-function sameSnakeCell(a, gx, gy, side, face) {
-  return a.gx === gx && a.gy === gy && sameSurfaceSide(a.side, side) && sameSurfaceFace(a.face, face);
-}
 
 function togglePause() {
-  if (!running) return;
-  paused = !paused;
+  if (!continuousGame.state().running) return;
+  clearSteering();
+  continuousGame.togglePause();
   updateUI();
 }
 
@@ -3303,258 +2788,59 @@ function addMsg(text, cls, duration = 1600) {
 /* ===========================
    GAME LOGIC
    =========================== */
-function pickFoodType() {
-  const total = Object.values(FOOD_DEF).reduce((s, t) => s + t.weight, 0);
-  let r = Math.random() * total;
-  for (const [key, val] of Object.entries(FOOD_DEF)) {
-    r -= val.weight;
-    if (r <= 0) return key;
-  }
-  return 'grow';
-}
 
-function sameSurfaceSide(a, b) {
-  return (a ?? 1) === (b ?? 1);
-}
-
-function sameSurfaceFace(a, b) {
-  return (a ?? null) === (b ?? null);
-}
-
-function isOccupied(gx, gy, side = 1, face = null) {
-  if (snake.some(s => sameSnakeCell(s, gx, gy, side, face))) return true;
-  if (foods.some(f => f.gx === gx && f.gy === gy && sameSurfaceSide(f.side, side) && sameSurfaceFace(f.face, face))) return true;
-  return false;
-}
-
-function trySpawnFood() {
-  if (foods.length >= MAX_FOODS) return;
-  const type = pickFoodType();
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const gridSize = MAP_TYPE === 'genus2' ? GENUS2_PATCH_CELLS : GRID_SIZE;
-    const gx = Math.floor(Math.random() * gridSize);
-    const gy = Math.floor(Math.random() * gridSize);
-    const side = ['mobius', 'klein'].includes(MAP_TYPE) && Math.random() < 0.5 ? -1 : 1;
-    const face = MAP_TYPE === 'sphere'
-      ? CUBE_FACE_KEYS[Math.floor(Math.random() * CUBE_FACE_KEYS.length)]
-      : (MAP_TYPE === 'genus2' ? randomGenus2FaceKey() : null);
-    if (!isOccupied(gx, gy, side, face)) {
-      foods.push({ gx, gy, side, face, type, age: 0 });
-      return;
-    }
-  }
-}
-
-function applyEffect(type) {
-  switch (type) {
-    case 'grow':
-      score++;
-      if (score > best) {
-        best = score;
-        localStorage.setItem(`snake3dBest_${MAP_TYPE}`, best);
-      }
-      addMsg(tr('grew'), 'good');
-      break;
-    case 'slow':
-      speed = Math.min(speed + 30, 250);
-      restartLoop();
-      addMsg(tr('slowed'), 'good');
-      break;
-    case 'shrink':
-      if (snake.length > 2) { snake.pop(); snake.pop(); }
-      else if (snake.length > 1) { snake.pop(); }
-      addMsg(tr('shortened'), 'warn');
-      break;
-    case 'speedUp':
-      speed = Math.max(speed - 30, 40);
-      restartLoop();
-      addMsg(tr('spedUp'), 'warn');
-      break;
-  }
-}
-
-function die(reason = tr('gameOver')) {
-  running = false;
-  clearMsgTimer();
-  setMsg(reason || tr('gameOver'), 'dead');
-}
-
-function winByLoop(info) {
-  running = false;
-  const text = info.winText || tr('winNontrivial', { label: info.label });
-  clearMsgTimer();
-  setMsg(text, 'good');
-}
-
-function gameTick() {
-  if (!running || paused) return;
-
-  tickStartTime = performance.now();
-  tickInterval = speed;
-
-  // Age foods
-  foods = foods.filter(f => { f.age++; return f.age < FOOD_LIFETIME; });
-  for (let i = foods.length; i < MIN_FOODS; i++) trySpawnFood();
-
-  // Spawn timer
-  spawnTimer--;
-  if (spawnTimer <= 0) {
-    spawnTimer = SPAWN_INTERVAL;
-    trySpawnFood();
-  }
-
-  direction = { ...nextDir };
-
-  const head = snake[0];
-  const moveDir = { ...direction };
-  const next = normalizeGridPosition(head.gx + direction.dx, head.gy + direction.dy, direction, head.side, head.face);
-  if (next.blocked) {
-    die(tr('hitBoundary'));
-    return;
-  }
-  const newGx = next.gx;
-  const newGy = next.gy;
-  const newSide = next.side ?? 1;
-  const newFace = next.face ?? null;
-  direction = next.dir;
-  nextDir = { ...direction };
-  chartMirror *= next.mirror ?? 1;
-  const newHead = {
-    gx: newGx,
-    gy: newGy,
-    side: newSide,
-    face: newFace,
-    topo: advanceTopologyState(head.topo, head, moveDir),
-  };
-  if (LOOP_WIN_MAPS.has(MAP_TYPE)) {
-    pi1LastStep = describeTopologyMove(head, moveDir);
-  }
-
-  const hitSelfIdx = snake.findIndex(s => sameSnakeCell(s, newGx, newGy, newSide, newFace));
-  if (hitSelfIdx !== -1) {
-    const closure = selfClosureInfo(newHead.topo, hitSelfIdx);
-    snake = [newHead, ...snake.slice(0, hitSelfIdx)];
-    if (closure?.nontrivial) {
-      winByLoop(closure);
-      updateUI();
-      return;
-    }
-
-    if (closure) {
-      addMsg(closure.failLabel || tr('failTrivial'), 'warn');
-    } else {
-      addMsg(tr('bodyCut', { n: snake.length }), 'warn');
-    }
-    updateUI();
-    return;
-  }
-
-  snake.unshift(newHead);
-
-  // Food collision
-  const eatenIdx = foods.findIndex(f => f.gx === newGx && f.gy === newGy && sameSurfaceSide(f.side, newSide) && sameSurfaceFace(f.face, newFace));
-  if (eatenIdx !== -1) {
-    const eaten = foods[eatenIdx];
-    foods.splice(eatenIdx, 1);
-    applyEffect(eaten.type);
-    trySpawnFood();
-  } else {
-    snake.pop();
-  }
-
-  updateUI();
-}
-
-function restartLoop() {
-  clearInterval(loop);
-  loop = setInterval(gameTick, speed);
-}
 
 /* ===========================
    CAMERA
    =========================== */
 function resetCamera() {
   const position = (MAP_TYPE === 'genus2' ? GENUS2_CAMERA_POSITION : DEFAULT_CAMERA_POSITION).clone();
+  if (MAP_TYPE === 'genus2' || MAP_TYPE === 'klein') position.multiplyScalar(0.85);
   if (MOBILE_VIEW_QUERY.matches) position.multiplyScalar(MOBILE_CAMERA_DISTANCE_SCALE);
   camera.position.copy(position);
   camera.lookAt(0, 0, 0);
   surfaceGroup.rotation.set(0, 0, 0);
 }
 
-function directionAngle(dir) {
-  if (dir.dx === 1) return 0;
-  if (dir.dy === 1) return 1;
-  if (dir.dx === -1) return 2;
-  return 3;
-}
-
-function rotateGridVector(vec, turns) {
-  const n = ((turns % 4) + 4) % 4;
-  if (n === 1) return { dx: -vec.dy, dy: vec.dx };
-  if (n === 2) return { dx: -vec.dx, dy: -vec.dy };
-  if (n === 3) return { dx: vec.dy, dy: -vec.dx };
-  return { dx: vec.dx, dy: vec.dy };
-}
-
-function reflectAcrossDirectionAxis(vec, axisDir) {
-  if (axisDir.dx !== 0) return { dx: vec.dx, dy: -vec.dy };
-  return { dx: -vec.dx, dy: vec.dy };
-}
-
-function surfaceToChartVector(vec) {
-  const baseDir = nextDir || direction;
-  const oriented = chartMirror === -1 ? reflectAcrossDirectionAxis(vec, baseDir) : vec;
-  const turns = directionAngle(chartDisplayDir) - directionAngle(baseDir);
-  return rotateGridVector(oriented, turns);
-}
-
-function chartToSurfaceDirection(dir) {
-  const baseDir = nextDir || direction;
-  const turns = directionAngle(baseDir) - directionAngle(chartDisplayDir);
-  const rotated = rotateGridVector(dir, turns);
-  return chartMirror === -1 ? reflectAcrossDirectionAxis(rotated, baseDir) : rotated;
-}
-
-function queueChartDirection(displayDir) {
-  const surfaceDir = chartToSurfaceDirection(displayDir);
-  const activeDir = nextDir || direction;
-  if (surfaceDir.dx === -activeDir.dx && surfaceDir.dy === -activeDir.dy) return;
-  nextDir = surfaceDir;
-  chartDisplayDir = { ...displayDir };
-}
 
 /* ===========================
    INPUT
    =========================== */
+const steeringKeys = new Set();
+const steeringPointers = new Map();
+
+function updateSteering() {
+  const left = steeringKeys.has('arrowleft') || steeringKeys.has('a') || [...steeringPointers.values()].includes(-1);
+  const right = steeringKeys.has('arrowright') || steeringKeys.has('d') || [...steeringPointers.values()].includes(1);
+  continuousGame.setTurn(Number(right) - Number(left));
+}
+function clearSteering() {
+  steeringKeys.clear(); steeringPointers.clear(); updateSteering();
+}
 document.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
-
-  if (key === ' ' || key === 'spacebar' || key === 'p') {
-    e.preventDefault();
-    togglePause();
-    return;
+  if (['arrowleft', 'arrowright', 'a', 'd'].includes(key)) {
+    e.preventDefault(); steeringKeys.add(key); updateSteering(); return;
   }
-
-  if (key === 'r') {
-    resetCamera();
-    return;
-  }
-
-  if (!running || paused) return;
-
-  switch (key) {
-    case 'arrowup':    case 'w': queueChartDirection({ dx:  0, dy: -1 }); break;
-    case 'arrowdown':  case 's': queueChartDirection({ dx:  0, dy:  1 }); break;
-    case 'arrowleft':  case 'a': queueChartDirection({ dx: -1, dy:  0 }); break;
-    case 'arrowright': case 'd': queueChartDirection({ dx:  1, dy:  0 }); break;
-  }
+  if (e.repeat) return;
+  if (key === ' ' || key === 'p') { e.preventDefault(); togglePause(); }
+  if (key === 'r') resetCamera();
 });
-
-document.getElementById('restart').addEventListener('click', () => {
-  clearInterval(loop);
-  init();
-  loop = setInterval(gameTick, speed);
+document.addEventListener('keyup', e => {
+  if (steeringKeys.delete(e.key.toLowerCase())) { e.preventDefault(); updateSteering(); }
 });
+function pauseWhenInactive() {
+  clearSteering();
+  for (const pointerId of surfacePointers.keys()) {
+    if (renderer.domElement.hasPointerCapture(pointerId)) renderer.domElement.releasePointerCapture(pointerId);
+  }
+  surfacePointers.clear(); isSurfaceDragging = false; pinchStartDistance = 0;
+  if (continuousGame.state().running) continuousGame.setPaused(true);
+  updateUI();
+}
+window.addEventListener('blur', pauseWhenInactive);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseWhenInactive(); });
+document.getElementById('restart').addEventListener('click', init);
 
 document.getElementById('pauseBtn').addEventListener('click', togglePause);
 document.getElementById('topologyHintsBtn').addEventListener('click', toggleTopologyHints);
@@ -3567,23 +2853,21 @@ function init() {
   applyStaticText();
   fieldScale = 1.0;
   ensureSurfaceGeometry();
-  score = 0;
-  speed = INITIAL_SPEED_MS;
-  running = true;
-  paused = false;
-  foods = [];
-  spawnTimer = SPAWN_INTERVAL;
-  clearMsgTimer();
-  best = parseInt(localStorage.getItem(`snake3dBest_${MAP_TYPE}`) || '0');
-
-  resetSnake();
-
-  for (let i = 0; i < INITIAL_FOODS; i++) trySpawnFood();
-
-  setMsg('');
-  updateUI();
-  resetCamera();
-  tickStartTime = performance.now();
+  textureHintState = null;
+  clearMsgTimer(); clearSteering(); pi1LastStep = null;
+  chartView.reset();
+  best = parseInt(localStorage.getItem('snake3dBest_' + MAP_TYPE) || '0');
+  const start = MAP_TYPE === 'sphere' ? navigation.seed(0.52, 0.52, 'F')
+    : MAP_TYPE === 'genus2' ? navigation.seed(0.5, 0.5, genus2StartFaceKey())
+    : MAP_TYPE === 'torus' ? navigation.seed(0.12, 0.23)
+    : MAP_TYPE === 'projective' ? navigation.seed(0.7, 0.6)
+    : navigation.seed(0.12, 0.5);
+  continuousGame.reset(start);
+  if (MAP_TYPE === 'projective' && !portalActors) {
+    portalActors = createSurfacePortals({ THREE, parent: surfaceGroup, atlas, frameAt: visualSurfaceFrame,
+      getState: () => continuousGame.state() });
+  }
+  setMsg(''); updateUI(); resetCamera();
 }
 
 /* ===========================
@@ -3591,185 +2875,59 @@ function init() {
    =========================== */
 const mapCanvas = document.getElementById('mapCanvas');
 const touchControlZone = document.getElementById('touch-control-zone');
-const MAP_CTX = mapCanvas.getContext('2d');
-const MAP_CELLS = 9;
-const MAP_PX = mapCanvas.width / MAP_CELLS;
-const MAP_HALF = Math.floor(MAP_CELLS / 2);
-const MAP_SWIPE_THRESHOLD = 24;
-let mapTouchStart = null;
-
-function claimMapPointerEvent(e) {
-  e.preventDefault();
-  e.stopPropagation();
+function setPointerSteering(e) {
+  const bounds = mapCanvas.getBoundingClientRect();
+  steeringPointers.set(e.pointerId, e.clientX < bounds.left + bounds.width / 2 ? -1 : 1);
+  updateSteering();
 }
-
-function handleMapSwipe(dx, dy) {
-  if (!running || paused) return false;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < MAP_SWIPE_THRESHOLD) return false;
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    queueChartDirection({ dx: dx < 0 ? -1 : 1, dy: 0 });
-  } else {
-    queueChartDirection({ dx: 0, dy: dy < 0 ? -1 : 1 });
-  }
-  return true;
-}
-
-function startChartControlPointer(e) {
-  claimMapPointerEvent(e);
-  mapTouchStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
-  e.currentTarget.setPointerCapture(e.pointerId);
-}
-
-function moveChartControlPointer(e) {
-  if (!mapTouchStart || mapTouchStart.pointerId !== e.pointerId) return;
-  claimMapPointerEvent(e);
-  const dx = e.clientX - mapTouchStart.x;
-  const dy = e.clientY - mapTouchStart.y;
-  if (handleMapSwipe(dx, dy)) {
-    mapTouchStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
-  }
-}
-
-function endChartControlPointer(e) {
-  if (!mapTouchStart || mapTouchStart.pointerId !== e.pointerId) return;
-  claimMapPointerEvent(e);
-  handleMapSwipe(e.clientX - mapTouchStart.x, e.clientY - mapTouchStart.y);
-  mapTouchStart = null;
-  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-    e.currentTarget.releasePointerCapture(e.pointerId);
-  }
-}
-
 function bindChartControlSurface(el) {
-  el.addEventListener('pointerdown', startChartControlPointer, { passive: false });
-  el.addEventListener('pointermove', moveChartControlPointer, { passive: false });
-  el.addEventListener('pointerup', endChartControlPointer, { passive: false });
-  el.addEventListener('pointercancel', endChartControlPointer, { passive: false });
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.setPointerCapture(e.pointerId); setPointerSteering(e);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!steeringPointers.has(e.pointerId)) return;
+    e.preventDefault(); e.stopPropagation(); setPointerSteering(e);
+  });
+  const release = e => {
+    steeringPointers.delete(e.pointerId); updateSteering();
+    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+  };
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
 }
-
 bindChartControlSurface(mapCanvas);
+bindChartControlSurface(document.getElementById('map-panel'));
 bindChartControlSurface(touchControlZone);
 
-function drawMiniMap() {
-  if (snake.length === 0) return;
-  const ctx = MAP_CTX;
-  const head = snake[0];
-  const dir = chartDisplayDir;
-
-  // Background
-  ctx.fillStyle = '#223447';
-  ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
-
-  // Grid
-  ctx.strokeStyle = 'rgba(168,228,210,0.32)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= MAP_CELLS; i++) {
-    const p = i * MAP_PX;
-    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, mapCanvas.height); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(mapCanvas.width, p); ctx.stroke();
-  }
-
-  // Map world coordinates to chart pixel center.
-  function worldToChart(gx, gy, side = 1, face = null) {
-    let best = null;
-    for (let ry = -MAP_HALF; ry <= MAP_HALF; ry++) {
-      for (let rx = -MAP_HALF; rx <= MAP_HALF; rx++) {
-        const p = normalizeGridPosition(head.gx + rx, head.gy + ry, null, head.side, head.face);
-        if (
-          p.blocked ||
-          p.gx !== gx ||
-          p.gy !== gy ||
-          !sameSurfaceSide(p.side, side) ||
-          !sameSurfaceFace(p.face, face)
-        ) continue;
-        const dist = Math.abs(rx) + Math.abs(ry);
-        if (!best || dist < best.dist) best = { rx, ry, dist };
-      }
-    }
-    if (!best) return null;
-    const screenOffset = surfaceToChartVector({ dx: best.rx, dy: best.ry });
-    return {
-      cx: (screenOffset.dx + MAP_HALF) * MAP_PX + MAP_PX / 2,
-      cy: (screenOffset.dy + MAP_HALF) * MAP_PX + MAP_PX / 2,
-    };
-  }
-
-  // Food
-  for (const f of foods) {
-    const m = worldToChart(f.gx, f.gy, f.side, f.face);
-    if (!m) continue;
-    const def = FOOD_DEF[f.type];
-    const pad = MAP_PX * 0.16;
-    ctx.fillStyle = '#' + def.color.toString(16).padStart(6, '0');
-    ctx.fillRect(m.cx - MAP_PX / 2 + pad, m.cy - MAP_PX / 2 + pad, MAP_PX - pad * 2, MAP_PX - pad * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(m.cx - MAP_PX / 2 + pad, m.cy - MAP_PX / 2 + pad, MAP_PX - pad * 2, MAP_PX - pad * 2);
-  }
-
-  // Snake (tail first, head on top)
-  for (let i = snake.length - 1; i >= 0; i--) {
-    const s = snake[i];
-    const m = worldToChart(s.gx, s.gy, s.side, s.face);
-    if (!m) continue;
-    const pad = 1;
-    const x = m.cx - MAP_PX / 2;
-    const y = m.cy - MAP_PX / 2;
-    if (i === 0) {
-      ctx.fillStyle = '#ffdd57';
-      ctx.fillRect(x + pad, y + pad, MAP_PX - pad * 2, MAP_PX - pad * 2);
-      // Eyes
-      const er = MAP_PX * 0.10;
-      ctx.fillStyle = '#061018';
-      let ex1, ey1, ex2, ey2;
-      if (dir.dx === 1)       { ex1 = m.cx + MAP_PX*0.18; ey1 = m.cy - MAP_PX*0.18; ex2 = m.cx + MAP_PX*0.18; ey2 = m.cy + MAP_PX*0.18; }
-      else if (dir.dx === -1) { ex1 = m.cx - MAP_PX*0.18; ey1 = m.cy - MAP_PX*0.18; ex2 = m.cx - MAP_PX*0.18; ey2 = m.cy + MAP_PX*0.18; }
-      else if (dir.dy === -1) { ex1 = m.cx - MAP_PX*0.18; ey1 = m.cy - MAP_PX*0.18; ex2 = m.cx + MAP_PX*0.18; ey2 = m.cy - MAP_PX*0.18; }
-      else                    { ex1 = m.cx - MAP_PX*0.18; ey1 = m.cy + MAP_PX*0.18; ex2 = m.cx + MAP_PX*0.18; ey2 = m.cy + MAP_PX*0.18; }
-      ctx.beginPath(); ctx.arc(ex1, ey1, er, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(ex2, ey2, er, 0, Math.PI * 2); ctx.fill();
-    } else {
-      const alpha = 0.55 + 0.45 * (1 - i / Math.max(snake.length, 1));
-      ctx.fillStyle = `rgba(255,140,66,${alpha.toFixed(2)})`;
-      ctx.fillRect(x + pad, y + pad, MAP_PX - pad * 2, MAP_PX - pad * 2);
-    }
-  }
-
-  // Center cell highlight
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 2;
-  const chx = MAP_HALF * MAP_PX, chy = MAP_HALF * MAP_PX;
-  ctx.strokeRect(chx + 0.5, chy + 0.5, MAP_PX - 1, MAP_PX - 1);
-
-  // Direction arrow on head
-  const acx = MAP_HALF * MAP_PX + MAP_PX / 2;
-  const acy = MAP_HALF * MAP_PX + MAP_PX / 2;
-  ctx.fillStyle = '#061018';
-  ctx.beginPath();
-  const alen = MAP_PX * 0.3;
-  const ax = acx + dir.dx * alen;
-  const ay = acy + dir.dy * alen;
-  ctx.moveTo(ax, ay);
-  ctx.lineTo(ax - dir.dy * alen * 0.35, ay + dir.dx * alen * 0.35);
-  ctx.lineTo(ax + dir.dy * alen * 0.35, ay - dir.dx * alen * 0.35);
-  ctx.closePath();
-  ctx.fill();
-}
+const chartView = createChartView({ THREE, canvas: mapCanvas, parent: surfaceGroup, atlas, navigation, frameAt: visualSurfaceFrame,
+  radius: MAP_TYPE === 'genus2' ? 0.63 : MAP_TYPE === 'mobius' ? 1.2 : undefined,
+  unfold: MAP_TYPE === 'genus2' || MAP_TYPE === 'mobius',
+  colors: Object.fromEntries(Object.entries(FOOD_DEF).map(([key, value]) => [key, '#' + value.color.toString(16).padStart(6, '0')])) });
+function drawMiniMap() { chartView.update(continuousGame.state()); }
 
 /* ===========================
    RENDER LOOP
    =========================== */
-function render() {
+function render(now = performance.now()) {
   requestAnimationFrame(render);
-
+  const elapsed = lastRenderTime === null ? 0 : (now - lastRenderTime) / 1000;
+  lastRenderTime = now;
+  continuousGame.update(elapsed);
+  syncContinuousState();
   redrawTexture();
+  clayActors.update(now);
+  portalActors?.update();
   drawMiniMap();
   updatePi1Panel();
+  updateUI();
   renderer.render(scene, camera);
 }
 
+let lastRenderTime = null;
 init();
-loop = setInterval(gameTick, speed);
+if (urlParams.get('debug') === '1') window.snakeDebug = { game: continuousGame, navigation, atlas, chartView, clayActors, portalActors, surfacePoint, surfaceFrame: visualSurfaceFrame, THREE };
 render();
 </script>
 </body>
