@@ -1,0 +1,139 @@
+《拳重》 OPEN WEIGHTS
+
+下面写明哪些部分归作者，哪些部分来自别人，各自能怎么用。
+
+
+【游戏与代码】
+
+本作原创的程序、文字、界面与玩法设计、配乐和音效，保留权利。
+
+可以：免费玩；分享链接；把没有改动过的游戏连同这份说明免费转发给别人；截图、录像、做视频，注明游戏名就行。
+
+没有作者的书面许可，不可以：把上述内容用到别的项目里；改编后再发布；放到别的网站上供人游玩或下载；用于任何商业用途。
+
+法律允许的使用、GitHub 服务条款给予其他用户的查看和 fork 权利，以及下面各项材料各自的许可，都不受这一节限制。
+
+
+【角色与美术】
+
+本作是非官方、非商业的同人作品。公司、模型和人物名称只用来说明参考对象；形象、台词、招式和胜负都是虚构的，不代表相关个人或公司的观点。
+
+部分角色设定参考了 ZipZipPipe 的作品，涉及 GPT、DeepSeek、Qwen、Kimi、Grok、Gemini、Claude 七位。被参考的原作，权利归原作者。
+https://space.bilibili.com/4168597
+
+设定资料来自 ai-chan-sheets，© 2026 lmy414，按 CC BY-NC-SA 4.0 发布。
+https://github.com/lmy414/ai-chan-sheets
+https://github.com/lmy414/ai-chan-sheets/blob/main/版权与授权.md
+
+改了什么：用生成式工具重绘成像素形象，另外设计了觉醒造型、武器和格斗动作，再裁切、清边、缩放、调色和拼图。
+
+这七位的改编美术同样按 CC BY-NC-SA 4.0 共享：保留署名和许可链接，注明改动，不得商用，再改编后用相同的许可发布。这份许可不包括上游的参考原图。
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+豆包的形象参考了卜肉熊brx 的豆包短剧形象。
+
+八位老板是对公众人物的卡通恶搞，言行都是虚构的，与本人无关。肖像、姓名、品牌和商标的权利归各自的权利人，本文件不对它们作任何授权。
+
+
+【声音】
+
+配乐和音效由程序从零合成，没有使用采样或别人的录音。回合播报用的是玩家设备自带的朗读功能，声音不在这个游戏里。
+
+
+【字体】
+
+游戏里用的是思源黑体和思源宋体（Noto Sans CJK SC、Noto Serif CJK SC），只收录了用到的字。
+
+Noto Sans CJK SC © 2014-2021 Adobe (http://www.adobe.com/).
+Noto Serif CJK SC © 2017-2024 Adobe (http://www.adobe.com/).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
